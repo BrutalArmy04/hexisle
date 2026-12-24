@@ -390,7 +390,13 @@ function generate(o){
   if(XM[o.map]&&boxRob===undefined)B.robber='sr lc ep'.includes(XM[o.map].set)?(XM[o.map].set==='sr'?'beside':null):find(c=>c.t==='D')||'beside';
   if(boxRob!==undefined)B.robber=boxRob;
   if(XM[o.map])boxTokens(g,B,L,r,printed);
-  B.flat=!!(L&&(L.flat||!XM[o.map]&&!tb&&SEA[seaId(o.map,o.players)]));B.g=g;B.printed=printed;B.issues=issues(g);return B}
+  B.flat=!!(L&&(L.flat||!XM[o.map]&&!tb&&SEA[seaId(o.map,o.players)]));B.g=g;B.printed=printed;B.issues=issues(g);B.fixed=fixedCase(g,o,printed);return B}
+// what a shuffled board still keeps as printed: all, fields, mainSheet, mainBook, numbers or null. Face-down hexes don't count
+function fixedCase(g,o,printed){
+  if(printed)return null;if(o.map==='pirates')return'all';if(o.map==='canal')return'fields';
+  if(!g.cells.some(c=>c.lockN&&c.n.length))return null;
+  if(o.map==='base'||XM[o.map])return'numbers';
+  return o.map==='heading'&&o.players==='4'?'mainBook':'mainSheet'}
 // loose tokens of the scenario boxes: castaways (isle), starting roads, roadblocks, trading stations, amber and wine
 function boxTokens(g,B,b,r,printed){
   const N=b.flat?b.flat.length:0,at=k=>N?g.rc(...flatId(k,N)):g.rc(+k[0],+k.slice(1)),list=q=>q?tri(q):[],side=d=>N?TURN[d]:d,put=m=>B.marks.push(m);

@@ -27,13 +27,13 @@ h1{font-size:clamp(28px,6vw,40px)}
 .act{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:10px}
 .act button{min-height:48px;border-radius:8px;border:2px solid #fff;background:none;color:#fff;font-weight:700;padding:0 18px;cursor:pointer}
 .act #go{background:#ffc83d;border-color:#ffc83d;color:#1b2326;flex:1 1 190px;max-width:340px;font-size:19px}
-#msg{flex-basis:100%;margin:0;font-size:16px;min-height:1.5em}
+#msg,#fixed{flex-basis:100%;margin:0;font-size:16px}#msg{min-height:1.5em}
 </style>
 <header class="top"><div class="in">
  <div class="head"><h1>Hexisle</h1><div id="vp"></div></div>
  <p id="sub"></p>
  <svg id="board" role="img" aria-label="Generated board"></svg>
- <div class="act"><button id="go" type="button">Generate map</button><button id="undo" type="button" disabled>Previous</button><button id="copy" type="button">Copy link</button><p id="msg" role="status"></p></div>
+ <div class="act"><button id="go" type="button">Generate map</button><button id="undo" type="button" disabled>Previous</button><button id="copy" type="button">Copy link</button><p id="fixed" hidden></p><p id="msg" role="status"></p></div>
 </div></header>
 <style>
 .key{background:var(--sea2);color:#fff}.key h2{font-size:20px;margin:0}.key .in{padding-block:14px 18px}
@@ -194,12 +194,16 @@ const PAIRN={FR:['Leave the lake out.','6 fish build a free bridge.'],FM:['The l
 const SEAN={heading:['Start on the main island. Your first settlement on each small island is worth 2 extra points.'],four:['Start on one or two islands. Your first settlement on each other island is worth 2 extra points.'],fog:['Start on the two face-up islands. Tap a fog hex to reveal it when a ship or road reaches it.'],desert:['Start on the main island, south of the desert belt. The first settlement in each foreign area is worth 2 extra points.'],tribe:['Yellow 1s are victory chits and D marks development cards. Collect them, and the harbours, by reaching them with ships.'],cloth:['Place three settlements instead of two. Discs on the four middle islands are villages, each with 5 cloth.'],pirates:['Only the harbours change here. The rulebook says the rest is balanced as printed.','You must also capture the pirate fortress in your colour. With three players, leave out white.'],wonders:['Finishing your wonder also wins. At the points target you must have the highest wonder level.','Squares mark the strait (purple) and wasteland (brown) spots, where nobody may start.'],world:['Your first settlement on each foreign island is worth 1 extra point.']};
 const SEAT={F:['5 fish also build a ship, and 2 fish can remove the pirate.'],R:['Ships on river sides earn 1 gold. No ships on bridge sites.'],M:['Wagons may travel along sea sides.'],B:['Ships may be built along conquered hexes. Neither robber nor pirate is used, and barbarians land on the main island only.'],T:['Wagons cross sea sides for 2 movement points, or 1 along your own ship. Neither robber nor pirate is used.']};
 const CKN={F:['3 fish steal a resource or commodity; 7 fish take a progress card.'],R:['Pay 5 gold to save a city from being pillaged. Knights may cross bridges.'],M:['Bid brick and wood instead of wool and wheat.'],B:['Leave out the barbarian track and ship, the scenario’s knights and its development cards.','A ship on the event die lands a barbarian on the coast hex that was rolled.'],T:['One forest is left out instead of one field.','Two sets of barbarians: the track attacks as usual, and the three figures block wagons.'],'':[]};
+const FIXED={all:'The terrain and numbers can’t be changed here: the rulebook fixes them. Only the harbours are shuffled.',fields:'The fields and gold fields can’t be changed here: the rulebook fixes them and their numbers.',
+ mainSheet:'The main island’s numbers stay as drawn on the official sheet, because coastal numbers matter in Barbarian Attack.',mainBook:'The main island’s numbers can’t be changed here: the rulebook fixes them.',
+ numbers:'The numbers can’t be changed here: the rulebook fixes them. The terrain is still shuffled.'};
 const li=a=>a.map(t=>{const l=document.createElement('li');l.textContent=t;return l});
 
 function panel(){
   const o=st,tb=E.order(o.tb),r=B.ruling,X=E.XM[o.map],sea=o.map!=='base'&&!X,big=o.players==='5-6',names=[...tb].map(k=>E.TB[k]);if(o.ck)names.push('Cities & Knights');
   $('sub').textContent=(X?E.SETS[X.set].replace(' (fan-made)','')+' – ':'')+(big&&E.MAPS[o.map].name56||E.MAPS[o.map].name)+' for '+o.players.replace('-','–')+(names.length?', with '+names.join(' and '):'');
   $('vp').textContent=r.vp==null?'Agree a victory target':(o.map==='pirates'?'Fortress and ':'')+r.vp+' points to win';
+  $('fixed').textContent=FIXED[B.fixed]||'';$('fixed').hidden=!B.fixed;
   $('status').replaceChildren();const b=document.createElement('b'),hs=X&&'sr lc'.includes(X.set)&&!B.printed;b.textContent=r.status==='gap'?'No official rule for this exact mix':r.status==='fan'?'Fan-made map':hs?'House shuffle of an official map':'Follows the official setup';$('status').append(b,r.why||(X?hs?'The hex and disc counts are the book’s, dealt at random.':'Hexes and discs come from the published rulebook.':tb||sea?'Every hex and disc count comes from the published rulebook and sheets.':'Standard variable setup.'));
   let n=[];if(sea)n.push(...SEAN[o.map]);
   if(X){n.push(...X.notes);if(X.supply)n.push('Disc supply for the outer islands: '+X.supply[o.players]+'.');if(o.ck&&X.ckNote)n.push(X.ckNote);if(ep())n.push('Keep the green and orange stacks separate. There are no harbours or robber.');
