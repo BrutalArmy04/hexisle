@@ -374,8 +374,13 @@ function generate(o){
       const mid=o.map==='base'||o.map==='heading'?{Q:'SW',C:'E',A:'NW'}[c.t]:{Q:'E',C:'E',A:'W'}[c.t];B.marks.push({k:'raider',c,d:inl.includes(mid)?mid:inl[0]})}});
   // with free harbour spots, fishing grounds choose their stretch of coast first
   const fishFirst=tb.includes('F')&&o.freeHarbors&&!(printed&&harb.every(s=>s.t)),want=o.map==='world'?(o.players==='5-6'?11:9):harb.length,keep=B.notes.length;
-  for(let k=0;k<30;k++){B.fish=[];B.notes.length=keep;if(fishFirst)placeFish(g,B,o,r);placeHarbors(g,B,harb,o,r,tb,L,printed);if(B.harbors.length===want)break}
-  if(tb.includes('F')&&!fishFirst)placeFish(g,B,o,r);
+  for(let k=0;k<30;k++){B.fish=[];B.notes.length=keep;if(fishFirst)placeFish(g,B,o,r,L);placeHarbors(g,B,harb,o,r,tb,L,printed);if(B.harbors.length===want)break}
+  if(tb.includes('F')&&!fishFirst)placeFish(g,B,o,r,L);
+  // Seafarers maps leave the fishing grounds to the players: if one crowds a harbour, lay them again with more care and keep the best try
+  if(tb.includes('F')&&o.map!=='base'){let best=crowding(B),top=[B.fish,B.harbors,B.notes.slice(keep)];
+    for(let k=0;k<40&&best;k++){B.tidy=true;B.fish=[];B.notes.length=keep;if(fishFirst){placeFish(g,B,o,r,L);placeHarbors(g,B,harb,o,r,tb,L,printed);if(B.harbors.length!==want)continue}else placeFish(g,B,o,r,L);
+      const n=crowding(B);if(n<best){best=n;top=[B.fish,B.harbors,B.notes.slice(keep)]}}
+    [B.fish,B.harbors]=top;B.notes.length=keep;B.notes.push(...top[2]);delete B.tidy}
   // starting pieces
   const find=f=>g.cells.find(f);
   if(!(tb.includes('T')||tb.includes('B')||o.map==='pirates')){
@@ -455,6 +460,13 @@ function spiral(g,st,tb,r){ // rulebook order A-R, counter-clockwise from a corn
   const bad=issues(g).red;if(bad<best){best=bad;keep=ord.map(c=>[c,c.n])}if(!best)break}
   keep.forEach(([c,n])=>c.n=n)}
 
+// a fishing ground and a harbour drawn in the same sea hex overlap. Touching at a corner is fine: the base game prints it that way
+const seaOf=e=>key(e.c.x+DIR[e.d][0],e.c.y+DIR[e.d][1]);
+const crowd=(f,h)=>f.sea.join(',')===seaOf(h)?1:0;
+const cramped=(B,f)=>B.harbors.reduce((s,h)=>s+crowd(f,h),0)+(B.pirate&&f.sea.join(',')===key(B.pirate.x,B.pirate.y)?2:0); // the pirate would block it from the start
+const crowding=B=>B.fish.reduce((s,f)=>s+cramped(B,f),0)+(B.notes.some(n=>n.includes('no free stretch'))?1e4:0);
+const least=(c,cost)=>{const w=c.map(cost),m=Math.min(...w);return c.filter((_,i)=>w[i]===m)};
+
 function placeHarbors(g,B,spots,o,r,tb,L,printed){
   const five=o.players==='5-6',cnt=o.map==='world'?(five?11:9):spots.length;
   const main=new Set(islands(g)[0]);
@@ -467,7 +479,7 @@ function placeHarbors(g,B,spots,o,r,tb,L,printed){
   if(!(o.freeHarbors&&!drawn&&o.map!=='tribe'&&o.map!=='pirates')&&o.map!=='world')for(const s of spots){const e={c:g.rc(s.r,s.c),d:s.d};if(e.c&&free(e))put(e,s.t);else late.push(s.t)}
   else for(let i=0;i<cnt;i++)late.push(box&&L.keep?spots[i].t:null);
   if(late.length){const es=coast(g,zoneOk);
-    for(const t of late){let c=es.filter(free);if(!c.length)break; // spread out: best of a few random picks
+    for(const t of late){let c=es.filter(free);if(!c.length)break;if(B.tidy)c=least(c,e=>B.fish.reduce((s,f)=>s+crowd(f,e),0)); // spread out: best of a few random picks
       const pos=e=>[e.c.x+DIR[e.d][0]/2,(e.c.y+DIR[e.d][1]/2)*1.73],dist=e=>out.length?Math.min(...out.map(q=>{const a=pos(e),b=pos(q);return Math.hypot(a[0]-b[0],a[1]-b[1])})):1;
       let best=null,bd=-1;for(let i=0;i<5;i++){const e=pick(c,r),d=dist(e);if(d>bd){bd=d;best=e}}put(best,t)}}
   let types;const n=out.length;
@@ -478,7 +490,7 @@ function placeHarbors(g,B,spots,o,r,tb,L,printed){
   else{types=five&&n>9?'WLLGBO?????'.split(''):n===6?'WLGBO?'.split(''):n===8?'WLGBO???'.split(''):'WLGBO????'.split('');types=shuffle(types.slice(0,n),r);out.forEach((h,i)=>h.t=types[i])}
   B.harbors=out}
 
-function placeFish(g,B,o,r){
+function placeFish(g,B,o,r,L){
   const five=o.players==='5-6',nums=shuffle(five?[4,5,5,6,8,9,9,10]:[4,5,6,8,9,10],r);
   const xs=new Set(B.x.map(e=>ends(e).sort().join('|')));
   // a fishing ground fills a notch: two coastal sides of two different hexes meeting at one corner
@@ -488,13 +500,16 @@ function placeFish(g,B,o,r){
   const used=new Set(),free=f=>sides(f).every(s=>!hs.has(s)&&!used.has(s))&&!B.fish.some(q=>q.sea.join()===f.sea.join());
   const put=(f,n)=>{sides(f).forEach(s=>used.add(s));B.fish.push({...f,n})};
   const pos=f=>f.v.split(',').map(Number),far=f=>B.fish.length?Math.min(...B.fish.map(q=>{const a=pos(f),b=pos(q);return Math.hypot((a[0]-b[0])*.87,(a[1]-b[1])*.5)})):1;
-  const add=(ok,n)=>{let c=all.filter(f=>free(f)&&ok(f));if(!c.length)return false;let best=null,bd=-1;for(let i=0;i<8;i++){const f=pick(c,r),d=far(f);if(d>bd){bd=d;best=f}}put(best,n);return true};
+  const add=(ok,n)=>{let c=all.filter(f=>free(f)&&ok(f));if(!c.length)return false;if(B.tidy)c=least(c,f=>cramped(B,f));let best=null,bd=-1;for(let i=0;i<8;i++){const f=pick(c,r),d=far(f);if(d>bd){bd=d;best=f}}put(best,n);return true};
   const isl=islands(g).map(a=>new Set(a)),on=k=>f=>f.l.every(e=>isl[k].has(e.c));let miss=0;
   const go=(ok,n)=>{if(!add(ok,n)&&!add(()=>true,n))miss++};
   if(o.map==='base')(five?VEES56:VEES).forEach((p,i)=>{const a=p.map(k=>five?[k.r,k.c,k.d]:RING[k]),f=all.find(q=>q.l.every(e=>a.some(z=>z[0]===e.c.r&&z[1]===e.c.c&&z[2]===e.d)));if(f&&free(f))put(f,nums[i]);else go(()=>true,nums[i])});
   else if(o.map==='four'){const s=shuffle([2,3],r),b=shuffle([0,1],r);go(on(s[0]),4);go(on(s[0]),8);go(on(s[1]),6);go(on(s[1]),10);go(on(b[0]),5);go(on(b[1]),9)}
   else if(o.map==='cloth')nums.forEach((n,i)=>go(on(i%2),n));
   else if('heading tribe fog'.includes(o.map)&&o.map!=='fog')nums.forEach(n=>go(on(0),n));
+  else if(o.map==='desert'&&B.tidy){ // the starting coast has few clear spots, so it gets up to three of them first
+    const away=new Set(L.foreign.map(q=>flatId(q).join())),home=f=>f.l.every(e=>isl[0].has(e.c)&&!away.has([e.c.r,e.c.c].join()))&&!cramped(B,f);
+    nums.forEach((n,i)=>{if(!(i<3&&add(home,n)))go(()=>true,n)})}
   else nums.forEach(n=>go(()=>true,n));
   if(miss)B.notes.push(miss+' fishing ground'+(miss>1?'s':'')+' had no free stretch of coast. Place '+(miss>1?'them':'it')+' by agreement or generate again.')}
 
