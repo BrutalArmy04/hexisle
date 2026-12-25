@@ -373,7 +373,7 @@ function generate(o){
     if(!tb.includes('B')){const inl=DN.filter(d=>!isSea(g.nb(c,d))),ctr=[0,g.cells[g.cells.length-1].y/2];
       const mid=o.map==='base'||o.map==='heading'?{Q:'SW',C:'E',A:'NW'}[c.t]:{Q:'E',C:'E',A:'W'}[c.t];B.marks.push({k:'raider',c,d:inl.includes(mid)?mid:inl[0]})}});
   // with free harbour spots, fishing grounds choose their stretch of coast first
-  const fishFirst=tb.includes('F')&&o.freeHarbors,want=o.map==='world'?(o.players==='5-6'?11:9):harb.length,keep=B.notes.length;
+  const fishFirst=tb.includes('F')&&o.freeHarbors&&!(printed&&harb.every(s=>s.t)),want=o.map==='world'?(o.players==='5-6'?11:9):harb.length,keep=B.notes.length;
   for(let k=0;k<30;k++){B.fish=[];B.notes.length=keep;if(fishFirst)placeFish(g,B,o,r);placeHarbors(g,B,harb,o,r,tb,L,printed);if(B.harbors.length===want)break}
   if(tb.includes('F')&&!fishFirst)placeFish(g,B,o,r);
   // starting pieces
@@ -463,15 +463,16 @@ function placeHarbors(g,B,spots,o,r,tb,L,printed){
   const free=e=>isLand(e.c)&&isSea(g.nb(e.c,e.d))&&!xs.has(ends(e).sort().join('|'))&&ends(e).every(v=>!taken.has(v));
   const put=(e,t)=>{ends(e).forEach(v=>taken.add(v));out.push({c:e.c,d:e.d,t:t||null})};
   const late=[];
-  if(!(o.freeHarbors&&o.map!=='tribe'&&o.map!=='pirates')&&o.map!=='world')for(const s of spots){const e={c:g.rc(s.r,s.c),d:s.d};if(e.c&&free(e))put(e,s.t);else late.push(s.t)}
-  else for(let i=0;i<cnt;i++)late.push(null);
+  const drawn=printed&&spots.every(s=>s.t); // the book draws every harbour with its type, so they stay put
+  if(!(o.freeHarbors&&!drawn&&o.map!=='tribe'&&o.map!=='pirates')&&o.map!=='world')for(const s of spots){const e={c:g.rc(s.r,s.c),d:s.d};if(e.c&&free(e))put(e,s.t);else late.push(s.t)}
+  else for(let i=0;i<cnt;i++)late.push(box&&L.keep?spots[i].t:null);
   if(late.length){const es=coast(g,zoneOk);
     for(const t of late){let c=es.filter(free);if(!c.length)break; // spread out: best of a few random picks
       const pos=e=>[e.c.x+DIR[e.d][0]/2,(e.c.y+DIR[e.d][1]/2)*1.73],dist=e=>out.length?Math.min(...out.map(q=>{const a=pos(e),b=pos(q);return Math.hypot(a[0]-b[0],a[1]-b[1])})):1;
       let best=null,bd=-1;for(let i=0;i<5;i++){const e=pick(c,r),d=dist(e);if(d>bd){bd=d;best=e}}put(best,t)}}
   let types;const n=out.length;
   if(box&&L.keep){const sp=shuffle('WLGBO'.split(''),r);out.forEach(h=>{if(h.t==='*')h.t=sp.pop()})}
-  else if(printed&&spots.every(s=>s.t))types=null;
+  else if(drawn)types=null;
   else if(box){types=L.harbTypes?shuffle(L.harbTypes.split(''),r):spots.every(s=>s.t)?spots.map(s=>s.t):n===8?'WLGBO???'.split(''):'WLGBO????'.split('');
     if(L.harbPlus)types=[...types.slice(0,n-L.harbPlus.length),...L.harbPlus];types=shuffle(types,r);out.forEach((h,i)=>h.t=types[i])}
   else{types=five&&n>9?'WLLGBO?????'.split(''):n===6?'WLGBO?'.split(''):n===8?'WLGBO???'.split(''):'WLGBO????'.split('');types=shuffle(types.slice(0,n),r);out.forEach((h,i)=>h.t=types[i])}

@@ -313,11 +313,9 @@ const describe=o=>{const w=[...E.order(o.tb)].map(k=>E.TB[k]);if(o.ck)w.push('Ci
   return mapName(o)+(w.length?' with '+join(w):'')+(m.length?', plus '+join(m):'')};
 $('pick').onclick=()=>{const p=st.players==='5-6'?'5-6':seatNow(),r=P.pick(p,wish,boxes,picked&&picked.code===code()?[picked.key]:P.keysOf(st));
   if(!r){say(P.whyNot(p,wish,boxes));return}
-  const was=st,c=code();let still='';st={...st,...r.o,seed:newSeed()};
-  // on some boards moved harbours come out without a type and cannot be drawn, so the pick leaves them on the printed spots
-  if(st.freeHarbors&&E.generate(st).harbors.some(h=>!h.t)){st.freeHarbors=false;still=' “Move harbours too” is switched off: it doesn’t work on this board.'}
+  const was=st,c=code();st={...st,...r.o,seed:newSeed()};
   if(!render()){st=was;return}
-  hist.push(c);$('undo').disabled=false;picked={key:r.key,code:code()};say(describe(st)+'.'+still)};
+  hist.push(c);$('undo').disabled=false;picked={key:r.key,code:code()};say(describe(st)+'.')};
 
 const boot=()=>{ticks();wishes();let s=null;try{s=localStorage.getItem('hexisle-map')}catch(e){}
   const c=parse(location.hash)||parse(s);if(c)st=c;render(true)};
