@@ -28,6 +28,7 @@ h1{font-size:clamp(28px,6vw,40px)}
 .act button{min-height:48px;border-radius:8px;border:2px solid #fff;background:none;color:#fff;font-weight:700;padding:0 18px;cursor:pointer}
 .act #go{background:#ffc83d;border-color:#ffc83d;color:#1b2326;flex:1 1 190px;max-width:340px;font-size:19px}
 #msg,#fixed,#need{flex-basis:100%;margin:0;font-size:16px}#msg{min-height:1.5em}
+#toboxes{display:inline-flex;align-items:center;min-height:44px;font-size:16px}
 .act hr{flex-basis:100%;height:0;margin:0;border:0}
 #pickset{flex-basis:100%;border:1.5px solid #ffffff59;border-radius:8px;padding:6px 14px 12px}#pickset p{margin:4px 0 2px;font-size:16px}
 .odd{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 16px;align-items:center;padding:7px 0}.odd>b{font-weight:700}
@@ -42,8 +43,9 @@ h1{font-size:clamp(28px,6vw,40px)}
  <p id="sub"></p>
  <svg id="board" role="img" aria-label="Generated board"></svg>
  <div class="act"><button id="go" type="button">Generate map</button><button id="undo" type="button" disabled>Previous</button><button id="copy" type="button">Copy link</button>
-  <hr aria-hidden="true"><button id="pick" type="button">Pick a scenario for us</button><button id="pickopt" type="button" aria-expanded="false" aria-controls="pickset">Pick settings</button><div id="pickset" hidden></div>
-  <p id="fixed" hidden></p><p id="need" hidden></p><p id="msg" role="status"></p></div>
+  <hr aria-hidden="true"><button id="pick" type="button">Pick a scenario for us</button><button id="pickopt" type="button" aria-expanded="false" aria-controls="pickset">Pick settings</button><a id="toboxes" href="#boxes">Only from boxes you own</a>
+  <p id="msg" role="status"></p><div id="pickset" hidden></div>
+  <p id="fixed" hidden></p><p id="need" hidden></p></div>
 </div></header>
 <style>
 .key{background:var(--sea2);color:#fff}.key h2{font-size:20px;margin:0}.key .in{padding-block:14px 18px}
@@ -64,7 +66,7 @@ select,#code{width:100%;min-height:48px;border:1.5px solid var(--line);border-ra
 label.ck{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;min-height:44px;cursor:pointer}
 label.ck input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--sea)}label.ck small{display:block;color:var(--soft);font-size:15px;line-height:1.35}
 label.ck.dis{opacity:.5}
-#boxes{margin:0 0 20px;border:1.5px solid var(--line);border-radius:8px}#boxes summary{min-height:46px;padding:9px 12px;cursor:pointer;font-weight:700}#boxes summary span{font-weight:400}
+#boxes{scroll-margin-top:12px;margin:0 0 20px;border:1.5px solid var(--line);border-radius:8px}#boxes summary{min-height:46px;padding:9px 12px;cursor:pointer;font-weight:700}#boxes summary span{font-weight:400}
 #boxlist{padding:0 12px 10px}.box{display:grid;grid-template-columns:minmax(0,1fr) 134px;gap:0 12px;border-top:1px solid var(--line)}.box p{margin:0;padding:8px 0;font-weight:700}.box>:only-child{grid-column:1/-1}
 @media(max-width:359px){.box{grid-template-columns:minmax(0,1fr)}.box label.ck+label.ck,.box p+label.ck{padding:0 0 8px 36px}}
 [hidden]{display:none!important}
@@ -309,6 +311,7 @@ function wishes(){const show=Object.keys(P.DEFAULTS).filter(k=>P.has(boxes,k==='
   $('pickset').innerHTML='<p>What may the pick add?</p>'+show.map(k=>`<div class="odd" role="radiogroup" aria-labelledby="w-${k}"><b id="w-${k}">${k==='ck'?'Cities &amp; Knights':k==='tb'?'T&amp;B scenario':P.MODES[k].name}</b><div class="tri">${Object.entries(LEVEL).map(([v,n])=>`<label><input type="radio" name="w-${k}" data-w="${k}" value="${v}"${wish[k]===v?' checked':''}><span>${n}</span></label>`).join('')}</div></div>`).join('')}
 $('pickset').onchange=e=>{wish[e.target.dataset.w]=e.target.value;store('hexisle-pick',wish)};
 $('pickopt').onclick=()=>{const open=$('pickset').hidden;$('pickset').hidden=!open;$('pickopt').setAttribute('aria-expanded',open)};
+$('toboxes').onclick=e=>{e.preventDefault();const b=$('boxes');b.open=true;b.querySelector('summary').focus({preventScroll:true});b.scrollIntoView()};
 const describe=o=>{const w=[...E.order(o.tb)].map(k=>E.TB[k]);if(o.ck)w.push('Cities & Knights');const m=Object.keys(P.MODES).filter(k=>o[k]).map(k=>k==='ev'?'event cards':P.MODES[k].name);
   return mapName(o)+(w.length?' with '+join(w):'')+(m.length?', plus '+join(m):'')};
 $('pick').onclick=()=>{const p=st.players==='5-6'?'5-6':seatNow(),r=P.pick(p,wish,boxes,picked&&picked.code===code()?[picked.key]:P.keysOf(st));
