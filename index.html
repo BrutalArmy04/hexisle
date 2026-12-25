@@ -27,13 +27,23 @@ h1{font-size:clamp(28px,6vw,40px)}
 .act{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:10px}
 .act button{min-height:48px;border-radius:8px;border:2px solid #fff;background:none;color:#fff;font-weight:700;padding:0 18px;cursor:pointer}
 .act #go{background:#ffc83d;border-color:#ffc83d;color:#1b2326;flex:1 1 190px;max-width:340px;font-size:19px}
-#msg,#fixed{flex-basis:100%;margin:0;font-size:16px}#msg{min-height:1.5em}
+#msg,#fixed,#need{flex-basis:100%;margin:0;font-size:16px}#msg{min-height:1.5em}
+.act hr{flex-basis:100%;height:0;margin:0;border:0}
+#pickset{flex-basis:100%;border:1.5px solid #ffffff59;border-radius:8px;padding:6px 14px 12px}#pickset p{margin:4px 0 2px;font-size:16px}
+.odd{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 16px;align-items:center;padding:7px 0}.odd>b{font-weight:700}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:340px}
+.tri label{position:relative;cursor:pointer}.tri input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.tri span{display:grid;place-items:center;min-height:44px;border:1.5px solid #fff;margin-inline-start:-1.5px}.tri label:first-child span{border-radius:8px 0 0 8px;margin:0}.tri label:last-child span{border-radius:0 8px 8px 0}
+.tri input:checked+span{background:#fff;color:#0b4a66;font-weight:700}.tri input:focus-visible+span{outline:3px solid #ffc83d;outline-offset:2px;z-index:1;position:relative}
+@media(min-width:560px){.odd{grid-template-columns:200px 340px}}
 </style>
 <header class="top"><div class="in">
  <div class="head"><h1>Hexisle</h1><div id="vp"></div></div>
  <p id="sub"></p>
  <svg id="board" role="img" aria-label="Generated board"></svg>
- <div class="act"><button id="go" type="button">Generate map</button><button id="undo" type="button" disabled>Previous</button><button id="copy" type="button">Copy link</button><p id="fixed" hidden></p><p id="msg" role="status"></p></div>
+ <div class="act"><button id="go" type="button">Generate map</button><button id="undo" type="button" disabled>Previous</button><button id="copy" type="button">Copy link</button>
+  <hr aria-hidden="true"><button id="pick" type="button">Pick a scenario for us</button><button id="pickopt" type="button" aria-expanded="false" aria-controls="pickset">Pick settings</button><div id="pickset" hidden></div>
+  <p id="fixed" hidden></p><p id="need" hidden></p><p id="msg" role="status"></p></div>
 </div></header>
 <style>
 .key{background:var(--sea2);color:#fff}.key h2{font-size:20px;margin:0}.key .in{padding-block:14px 18px}
@@ -54,6 +64,10 @@ select,#code{width:100%;min-height:48px;border:1.5px solid var(--line);border-ra
 label.ck{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;min-height:44px;cursor:pointer}
 label.ck input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--sea)}label.ck small{display:block;color:var(--soft);font-size:15px;line-height:1.35}
 label.ck.dis{opacity:.5}
+#boxes{margin:0 0 20px;border:1.5px solid var(--line);border-radius:8px}#boxes summary{min-height:46px;padding:9px 12px;cursor:pointer;font-weight:700}#boxes summary span{font-weight:400}
+#boxlist{padding:0 12px 10px}.box{display:grid;grid-template-columns:minmax(0,1fr) 134px;gap:0 12px;border-top:1px solid var(--line)}.box p{margin:0;padding:8px 0;font-weight:700}.box>:only-child{grid-column:1/-1}
+@media(max-width:359px){.box{grid-template-columns:minmax(0,1fr)}.box label.ck+label.ck,.box p+label.ck{padding:0 0 8px 36px}}
+[hidden]{display:none!important}
 #status{padding:12px 14px;border-radius:8px;background:var(--fill);margin:0 0 18px}#status b{display:block}
 #rules{margin:0;padding-inline-start:20px}#rules li{margin-bottom:7px}
 .kit{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 8px;padding:0;list-style:none}.kit li{display:flex;gap:7px;align-items:center}
@@ -63,12 +77,15 @@ label.ck.dis{opacity:.5}
 <main class="in cols">
  <section aria-label="Settings">
   <h2>Set up the game</h2>
+  <details id="boxes"><summary>Boxes you own<span id="hid"></span></summary><div id="boxlist"></div></details>
   <fieldset><label class="lab" for="map">Map</label><select id="map"></select></fieldset>
   <fieldset><legend>Players</legend><div class="seg" id="players"></div></fieldset>
-  <fieldset><legend>Traders &amp; Barbarians scenarios</legend><div class="seg" id="tb"></div><p class="hint" id="tbhint"></p></fieldset>
-  <fieldset><legend>Also playing with</legend>
-   <label class="ck"><input type="checkbox" id="ck"><span>Cities &amp; Knights</span></label>
-   <label class="ck"><input type="checkbox" id="hm"><span>Harbormaster<small>Adds 1 to the victory target.</small></span></label></fieldset>
+  <fieldset id="f-tb"><legend>Traders &amp; Barbarians scenarios</legend><div class="seg" id="tb"></div><p class="hint" id="tbhint"></p></fieldset>
+  <fieldset id="f-with"><legend>Also playing with</legend>
+   <label class="ck" id="l-ck"><input type="checkbox" id="ck"><span>Cities &amp; Knights</span></label>
+   <label class="ck" id="l-hm"><input type="checkbox" id="hm"><span>Harbormaster<small>Adds 1 to the victory target. Newer rulebooks call it Harbors of Catan.</small></span></label>
+   <label class="ck" id="l-ev"><input type="checkbox" id="ev"><span>Event cards<small>Draw a card each turn instead of rolling the two dice.</small></span></label>
+   <label class="ck" id="l-fr"><input type="checkbox" id="fr"><span>Friendly Robber<small>The robber can’t be placed next to anyone who only has 2 points.</small></span></label></fieldset>
   <fieldset><legend>Shuffling</legend>
    <label class="ck"><input type="checkbox" id="red"><span>Keep 6s and 8s apart</span></label>
    <label class="ck"><input type="checkbox" id="same"><span>Keep matching terrain apart</span></label>
@@ -92,10 +109,11 @@ label.ck.dis{opacity:.5}
 </main>
 <script src="maps.js"></script>
 <script src="engine.js"></script>
+<script src="pick.js"></script>
 <script src="art.js"></script>
 <script>
 {
-const E=Engine,$=i=>document.getElementById(i),F=['red','same','twin','low','spiral','freeHarbors','printed'];
+const E=Engine,P=Picker,$=i=>document.getElementById(i),F=['red','same','twin','low','spiral','freeHarbors','printed'];
 const{NAME,GIVES,DEFS,tid,hex}=HexArt;
 const HC={W:'#2f6b3a',L:'#7fb02f',G:'#d9a51f',B:'#b24e28',O:'#6d737c','?':'#fff'},HN={W:'Wood',L:'Wool',G:'Grain',B:'Brick',O:'Ore','?':'3:1'};
 const CAP={Y:'GOLD',X:'CASTLE',V:'SPICE'},INK={brown:'#6b3d14',green:'#2f8a3c',orange:'#f08a24',blue:'#2b5fc4',white:'#fff',red:'#d22f27',strait:'#7a3fa0',waste:'#7a2e1d'};
@@ -124,7 +142,7 @@ const PIECE={start:['starting settlements','the first settlement goes on one of 
 const pawn=(x,y,c='#30363a')=>`<g transform="translate(${x} ${y})" stroke="#fff" stroke-width="1.200" fill="${c}"><path d="M-6 9q1-12 6-12t6 12z"/><circle r="4" cy="-6"/></g>`;
 const ship=(x,y)=>`<g transform="translate(${x} ${y})" stroke="#fff" stroke-width="1.200" fill="#1b2326"><path d="M-11 3h22l-4 7h-14z"/><path d="M0 1V-12q10 4 9 12z"/></g>`;
 const ep=()=>E.MAPS[st.map].set==='ep';
-let st={map:'heading',players:'4',tb:'R',ck:false,hm:false,red:true,same:true,twin:false,low:false,spiral:false,freeHarbors:false,printed:false,seed:'first'},shown=new Set(),hist=[],B=null;
+let st={map:'heading',players:'4',tb:'R',ck:false,hm:false,ev:false,fr:false,red:true,same:true,twin:false,low:false,spiral:false,freeHarbors:false,printed:false,seed:'first'},shown=new Set(),hist=[],B=null;
 
 function draw(){
   const g=B.g,out=[],under=[],pts=[];
@@ -197,13 +215,19 @@ const CKN={F:['3 fish steal a resource or commodity; 7 fish take a progress card
 const FIXED={all:'The terrain and numbers can’t be changed here: the rulebook fixes them. Only the harbours are shuffled.',fields:'The fields and gold fields can’t be changed here: the rulebook fixes them and their numbers.',
  mainSheet:'The main island’s numbers stay as drawn on the official sheet, because coastal numbers matter in Barbarian Attack.',mainBook:'The main island’s numbers can’t be changed here: the rulebook fixes them.',
  numbers:'The numbers can’t be changed here: the rulebook fixes them. The terrain is still shuffled.'};
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){}return null};
+const boxes=Object.assign({},store('hexisle-boxes')),wish={...P.DEFAULTS};{const w=store('hexisle-pick')||{};for(const k in wish)if(['never','maybe','always'].includes(w[k]))wish[k]=w[k]}
+let seat=store('hexisle-seat')==='3'?'3':'4',picked=null; // the last 3 or 4 chosen, for maps that tell them apart
+const mapName=o=>{const X=E.XM[o.map];return(X?E.SETS[X.set].replace(' (fan-made)','')+' – ':'')+(o.players==='5-6'&&E.MAPS[o.map].name56||E.MAPS[o.map].name)};
+const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 const li=a=>a.map(t=>{const l=document.createElement('li');l.textContent=t;return l});
 
 function panel(){
   const o=st,tb=E.order(o.tb),r=B.ruling,X=E.XM[o.map],sea=o.map!=='base'&&!X,big=o.players==='5-6',names=[...tb].map(k=>E.TB[k]);if(o.ck)names.push('Cities & Knights');
-  $('sub').textContent=(X?E.SETS[X.set].replace(' (fan-made)','')+' – ':'')+(big&&E.MAPS[o.map].name56||E.MAPS[o.map].name)+' for '+o.players.replace('-','–')+(names.length?', with '+names.join(' and '):'');
+  $('sub').textContent=mapName(o)+' for '+o.players.replace('-','–')+(names.length?', with '+names.join(' and '):'');
   $('vp').textContent=r.vp==null?'Agree a victory target':(o.map==='pirates'?'Fortress and ':'')+r.vp+' points to win';
   $('fixed').textContent=FIXED[B.fixed]||'';$('fixed').hidden=!B.fixed;
+  const miss=P.missing(o,boxes);$('need').textContent='This board needs '+join(miss.map(P.boxName))+', which you haven’t ticked under “Boxes you own”.';$('need').hidden=!miss.length;
   $('status').replaceChildren();const b=document.createElement('b'),hs=X&&'sr lc'.includes(X.set)&&!B.printed;b.textContent=r.status==='gap'?'No official rule for this exact mix':r.status==='fan'?'Fan-made map':hs?'House shuffle of an official map':'Follows the official setup';$('status').append(b,r.why||(X?hs?'The hex and disc counts are the book’s, dealt at random.':'Hexes and discs come from the published rulebook.':tb||sea?'Every hex and disc count comes from the published rulebook and sheets.':'Standard variable setup.'));
   let n=[];if(sea)n.push(...SEAN[o.map]);
   if(X){n.push(...X.notes);if(X.supply)n.push('Disc supply for the outer islands: '+X.supply[o.players]+'.');if(o.ck&&X.ckNote)n.push(X.ckNote);if(ep())n.push('Keep the green and orange stacks separate. There are no harbours or robber.');
@@ -212,41 +236,51 @@ function panel(){
   if(B.flat)n.push('Drawn a quarter turn anticlockwise from the rulebook picture.');for(const k of tb){let a=TBN[k].slice();if(k==='M'&&(sea||tb.includes('T')||tb.includes('B')))a=a.slice(1);if(k==='T'&&(tb.includes('R')||tb.includes('B')))a[0]='Your second starting piece is a city, with your wagon on it.'+(tb.includes('B')?' Take 5 gold.':'');if(k==='B'&&o.map==='pirates')a=['No barbarians start on the board, and all starting pieces are settlements.'];if(k==='B'&&o.map==='wonders')a=['Each desert starts with 12 barbarians. Landing barbarians come from there.'];if(sea&&k!=='F')a.push(...SEAT[k]);else if(sea)a.push(...SEAT.F);n.push(...a)}
   if(tb.length===2)n.push(...PAIRN[tb]);
   if(o.ck){n.push(...(tb.length===1?CKN[tb]:[]));if(!X&&!tb.includes('B')&&!tb.includes('T'))n.push(sea?'Robber and pirate stay put until the first barbarian attack.':'The robber stays put until the first barbarian attack.')}
-  if(o.map==='desert'&&o.players==='3')n.push('One foreign disc is a 12, as on the 2025 sheets. The 2021 rulebook lists an 11 there.');n.push(...B.notes);const q=B.issues;if(q.red&&!B.printed)n.push('This setup leaves '+q.red+' pair'+(q.red>1?'s':'')+' of 6s and 8s touching.');
+  if(o.map==='desert'&&o.players==='3')n.push('One foreign disc is a 12, as on the 2025 sheets. The 2021 rulebook lists an 11 there.');n.push(...B.notes);if(o.ev)n.push('Event cards: draw a card each turn instead of rolling the two dice.');if(o.fr)n.push('Friendly Robber: the robber can’t be placed next to anyone who only has 2 points.');const q=B.issues;if(q.red&&!B.printed)n.push('This setup leaves '+q.red+' pair'+(q.red>1?'s':'')+' of 6s and 8s touching.');
   if(!n.length)n=['No changes to the base game.'];$('rules').replaceChildren(...li(n));
   const inv=E.inventory(B),un=B.g.cells.filter(c=>c.t==='?').length;
   $('kit').innerHTML='WLGBOYDKHXCQAUNVS~'.split('').filter(k=>inv.t[k]).map(k=>[k,inv.t[k]]).concat(un?[['?',un]]:[]).map(([k,v])=>`<li><svg viewBox="-34 -36 68 72" aria-hidden="true"><use href="#${tid(k)}"/><polygon points="${hex(33)}" fill="none" stroke="${k==='Y'?'#ffc928':'#f3e3b5'}" stroke-width="2.5"/>${k==='?'?'<text y="2" font-size="28" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="#5d7078">?</text>':''}</svg><span><b>${v} ${NAME[k].toLowerCase()}</b><small>${k==='?'?'tap to reveal':k==='Y'&&ep()?'2 gold':GIVES[k]}</small></span></li>`).join('')+(B.rivers.length?`<li style="grid-template-columns:1fr"><span><b>${B.rivers.length} river tiles</b><small>the swamps are part of these</small></span></li>`:'');
   const pc=Object.keys(PIECE).map(k=>[k,B.marks.filter(m=>m.k===k)]).filter(q=>X&&q[1].length);$('pieces').hidden=!pc.length;
   $('pkit').innerHTML=pc.map(([k,a])=>{const w=k==='amber'||k==='wine',t=a.reduce((q,m)=>q+(w?m.v:1),0),[nm,d]=PIECE[k];return`<li><svg viewBox="${k==='stat'?'-17 -18 34 36':k==='flag'?'-14 -15 28 30':'-11 -12 22 24'}" aria-hidden="true" text-anchor="middle" dominant-baseline="central" font-weight="800">${TOK[k](k==='stat'?a[0].v:w?a[0].v:'')}</svg><span><b>${a.length} ${nm}</b><small>${w?t+' tokens: ':''}${d}</small></span></li>`}).join('');
   $('discs').textContent=Object.keys(inv.n).map(k=>inv.n[k]+'×'+k).join(', ')+(un?ep()?'. Discs for the unexplored areas are drawn as you discover them.':`. The ${un} face-down hexes have their own stack.`:'.');
-  const u=[];if(sea)u.push('sea');if(sea&&big)u.push('sea56');if(X&&X.set!=='lost')u.push(X.set);if(X&&o.ck&&'sr ep'.includes(X.set))u.push(X.set+'ck');if(tb)u.push('tb');if(tb&&big)u.push('tb56');if(X&&X.set==='lost'){S.lost=[X.name+' on Catan Collector','https://www.catancollector.com/'+X.page];u.push('lost')}if(tb.length===2)u.push(tb);if(sea&&tb)u.push(tb+'s');if(o.ck&&tb&&!sea&&!X)[...tb].forEach(k=>u.push(k+'c'));if(o.ck&&sea)u.push('cs');
+  const u=[];if(sea)u.push('sea');if(sea&&big)u.push('sea56');if(X&&X.set!=='lost')u.push(X.set);if(X&&o.ck&&'sr ep'.includes(X.set))u.push(X.set+'ck');if(tb||o.ev||o.fr)u.push('tb');if(tb&&big)u.push('tb56');if(X&&X.set==='lost'){S.lost=[X.name+' on Catan Collector','https://www.catancollector.com/'+X.page];u.push('lost')}if(tb.length===2)u.push(tb);if(sea&&tb)u.push(tb+'s');if(o.ck&&tb&&!sea&&!X)[...tb].forEach(k=>u.push(k+'c'));if(o.ck&&sea)u.push('cs');
   $('src').replaceChildren();if(!u.length)$('src').textContent=o.ck?'Cities & Knights uses the standard island.':'None needed for the base game.';u.forEach((k,i)=>{const a=document.createElement('a');a.href=S[k][1].startsWith('http')?S[k][1]:D+S[k][1];a.textContent=S[k][0];a.target='_blank';a.rel='noopener';$('src').append(i?', ':'',a)});
 }
 function controls(){
-  const o=st,X=E.XM[o.map],bd=X&&(X.boards[o.players]||X.boards.all),big=o.players==='5-6';$('map').value=o.map;
+  const o=st,X=E.XM[o.map],bd=X&&(X.boards[o.players]||X.boards.all),big=o.players==='5-6',had=document.activeElement&&document.activeElement.dataset;
+  const mine=Object.keys(E.MAPS).filter(m=>P.ownedPlayers(m,boxes).length),gone=Object.keys(E.MAPS).length-mine.length;$('hid').textContent=gone?' · '+gone+' map'+(gone>1?'s':'')+' hidden':'';
+  $('map').innerHTML=Object.entries(E.SETS).map(([k,n])=>[n,Object.entries(E.MAPS).filter(([i,m])=>m.set===k&&(i===o.map||mine.includes(i)))]).filter(q=>q[1].length).map(([n,a])=>`<optgroup label="${n.replace('&','&amp;')}">`+a.map(([i,m])=>`<option value="${i}">${m.name.replace('&','&amp;')}</option>`).join('')+'</optgroup>').join('');
+  $('map').value=o.map;
+  const can=P.owns(P.tbNeeds(o),boxes);$('f-tb').hidden=!can&&!o.tb;$('l-ck').hidden=!o.ck&&!P.owns(P.ckNeeds(o),boxes);
+  for(const k in P.MODES){const ok=P.modeAllowed(o,k);$('l-'+k).hidden=!o[k]&&!P.has(boxes,'tb');$(k).disabled=!ok;$('l-'+k).classList.toggle('dis',!ok)}
+  $('f-with').hidden=[...$('f-with').querySelectorAll('label')].every(l=>l.hidden);
   $('ck').disabled=!!(X&&(X.ckOnly||X.set==='tda'&&!X.ck));$('freeHarbors').disabled=!E.hasHarb(o.map);
-  $('players').innerHTML=E.MAPS[o.map].players.map(p=>`<button type="button" data-p="${p}" aria-pressed="${p===o.players}">${p.replace('-','–')}</button>`).join('');
-  $('tb').innerHTML=Object.keys(E.TB).map(k=>{const on=o.tb.includes(k),t=E.ruling({...o,tb:k});return`<button type="button" data-k="${k}" aria-pressed="${on}" class="${t.status==='no'?'off':''}">${E.TB[k].replace('&','&amp;')}</button>`}).join('');
+  $('players').innerHTML=E.MAPS[o.map].players.filter(p=>p===o.players||P.ownedPlayers(o.map,boxes).includes(p)).map(p=>`<button type="button" data-p="${p}" aria-pressed="${p===o.players}">${p.replace('-','–')}</button>`).join('');
+  $('tb').innerHTML=Object.keys(E.TB).filter(k=>can||o.tb.includes(k)).map(k=>{const on=o.tb.includes(k),t=E.ruling({...o,tb:k});return`<button type="button" data-k="${k}" aria-pressed="${on}" class="${t.status==='no'?'off':''}">${E.TB[k].replace('&','&amp;')}</button>`}).join('');
   $('tbhint').textContent=o.map==='base'?(o.players==='5-6'?'Pick one. The official pairings stop at 4 players.':'Pick one, or any two together.'):X?E.ruling({...o,tb:'F'}).why:o.players==='5-6'?'The official Seafarers mixes stop at 4 players.':'Pick one. Dashed scenarios are not playable on this map.';
-  ['ck','hm',...F].forEach(k=>$(k).checked=!!o[k]);
+  ['ck','hm','ev','fr',...F].forEach(k=>$(k).checked=!!o[k]);
+  if(had&&(had.p||had.k)){const b=document.querySelector(had.p?`#players [data-p="${had.p}"]`:`#tb [data-k="${had.k}"]`);if(b)b.focus()}
   const sp=o.map==='base'&&o.players==='3-4'&&!o.tb.includes('B'),pr=X?!bd.bags:!(big&&'base heading'.includes(o.map)||o.map==='world'||o.map==='base'&&(o.tb||o.players==='5-6')||o.map==='heading'&&o.players==='4'&&'FMT'.includes(o.tb||'-'));
   $('spiral').disabled=!sp;$('l-spiral').classList.toggle('dis',!sp);$('printed').disabled=!pr;$('l-printed').classList.toggle('dis',!pr)}
 const say=t=>$('msg').textContent=t;
-const code=()=>['m',st.map,st.players.replace('-','to'),E.order(st.tb).toLowerCase()||'x',(st.ck?'k':'')+(st.hm?'h':'')||'x',F.map(k=>st[k]?1:0).join(''),st.seed].join('-');
+const code=()=>['m',st.map,st.players.replace('-','to'),E.order(st.tb).toLowerCase()||'x',(st.ck?'k':'')+Object.keys(P.MODES).map(k=>st[k]?P.MODES[k].letter:'').join('')||'x',F.map(k=>st[k]?1:0).join(''),st.seed].join('-');
 function parse(c){const a=(c||'').trim().replace(/^.*#/,'').split('-');if(a.length!==7||a[0]!=='m'||!Object.hasOwn(E.MAPS,a[1]))return null;const p=a[2].replace('to','-'),tb=E.order(a[3].toUpperCase());
   if(!E.MAPS[a[1]].players.includes(p)||!/^[01]{7}$/.test(a[5])||!/^[a-z0-9]{1,12}$/.test(a[6]))return null;
-  const o={map:a[1],players:p,tb,ck:a[4].includes('k'),hm:a[4].includes('h'),seed:a[6]};F.forEach((k,i)=>o[k]=a[5][i]==='1');return E.ruling(o).status==='no'?null:o}
-function render(keepFog){try{B=E.generate(st)}catch(e){say('Could not build that board: '+e.message);return}
-  if(!keepFog)shown.clear();draw();panel();controls();$('undo').disabled=!hist.length;try{history.replaceState(null,'','#'+code());localStorage.setItem('hexisle-map',code())}catch(e){}}
+  const o={map:a[1],players:p,tb,ck:a[4].includes('k'),seed:a[6]};F.forEach((k,i)=>o[k]=a[5][i]==='1');if(E.ruling(o).status==='no')return null;
+  for(const k in P.MODES)o[k]=a[4].includes(P.MODES[k].letter)&&P.modeAllowed(o,k);return o}
+function render(keepFog){try{B=E.generate(st)}catch(e){say('Could not build that board: '+e.message);return false}
+  if(!keepFog)shown.clear();draw();panel();controls();$('undo').disabled=!hist.length;try{history.replaceState(null,'','#'+code());localStorage.setItem('hexisle-map',code())}catch(e){}return true}
 const newSeed=()=>Math.random().toString(36).slice(2,8);
-function change(p){const o={...st,...p};if(E.ruling(o).status==='no'){say(E.ruling(o).why);return}say('');hist.push(code());st=o;render()}
-$('map').innerHTML=Object.entries(E.SETS).map(([k,n])=>`<optgroup label="${n.replace('&','&amp;')}">`+Object.entries(E.MAPS).filter(([,m])=>m.set===k).map(([i,m])=>`<option value="${i}">${m.name.replace('&','&amp;')}</option>`).join('')+'</optgroup>').join('');
-$('map').onchange=e=>{const was=st.ck,m=e.target.value,M=E.XM[m],ps=E.MAPS[m].players,p=ps.includes(st.players)?st.players:ps.includes('4')?'4':ps[0],ck=M&&M.ckOnly?true:M&&M.set==='tda'&&!M.ck?false:st.ck;let tb=st.tb;while(tb&&E.ruling({...st,ck,map:m,players:p,tb}).status==='no')tb=tb.slice(0,-1);
-  const lost=[...st.tb].filter(k=>!tb.includes(k)).map(k=>E.TB[k]);change({map:m,players:p,tb,ck});if(ck!==was)say(ck?'Cities & Knights switched on: this scenario needs it.':'Cities & Knights switched off: the rulebook does not allow it here.');if(lost.length)say(lost.join(' and ')+' switched off: not playable on this map.')};
-$('players').onclick=e=>{const p=e.target.dataset.p;if(!p||p===st.players)return;const drop=E.ruling({...st,players:p}).status==='no';change({players:p,tb:drop?'':st.tb});if(drop)say('Scenarios switched off: the official sheets for that mix stop at 4 players.')};
+function change(p){const o={...st,...p};if(E.ruling(o).status==='no'){say(E.ruling(o).why);return}const off=Object.keys(P.MODES).filter(k=>o[k]&&!P.modeAllowed(o,k)),t=off.length?join(off.map(k=>P.MODES[k].name))+' switched off: not used on this board.':'';
+  off.forEach(k=>o[k]=false);say(t);hist.push(code());st=o;render();return t}
+const seatNow=()=>{if('34'.includes(st.players)){seat=st.players;store('hexisle-seat',seat)}return seat};
+$('map').onchange=e=>{const was=st.ck,m=e.target.value,M=E.XM[m],ps=P.ownedPlayers(m,boxes),s=seatNow(),p=ps.includes(st.players)?st.players:ps.includes(s)?s:ps[0],mine={...st,map:m,players:p},own=P.owns(P.ckNeeds(mine),boxes),ck=M&&M.ckOnly?true:M&&M.set==='tda'&&!M.ck||!own?false:st.ck;let tb=P.owns(P.tbNeeds(mine),boxes)?st.tb:'';while(tb&&E.ruling({...st,ck,map:m,players:p,tb}).status==='no')tb=tb.slice(0,-1);
+  const lost=[...st.tb].filter(k=>!tb.includes(k)).map(k=>E.TB[k]);const modes=P.has(boxes,'tb')?{}:{hm:false,ev:false,fr:false},t=[change({map:m,players:p,tb,ck,...modes})];if(ck!==was)t.push(ck?'Cities & Knights switched on: this scenario needs it.':own?'Cities & Knights switched off: the rulebook does not allow it here.':'Cities & Knights switched off: you haven’t ticked its box.');if(lost.length)t.push(lost.join(' and ')+' switched off: '+(P.owns(P.tbNeeds(mine),boxes)?'not playable on this map.':'you haven’t ticked the box for Traders & Barbarians.'));say(t.filter(Boolean).join(' '))};
+$('players').onclick=e=>{const p=e.target.dataset.p;if(!p)return;if('34'.includes(p)){seat=p;store('hexisle-seat',p)}if(p===st.players)return;const o={...st,players:p},rule=E.ruling(o).status==='no',drop=rule||st.tb&&!P.owns(P.tbNeeds(o),boxes),noCk=st.ck&&!P.owns(P.ckNeeds(o),boxes)&&P.owns(P.ckNeeds(st),boxes);
+  const t=[change({players:p,tb:drop?'':st.tb,ck:noCk?false:st.ck})];if(drop&&st.tb!==o.tb)t.push(rule?'Scenarios switched off: the official sheets for that mix stop at 4 players.':'Scenarios switched off: you haven’t ticked the 5–6 box for Traders & Barbarians.');if(noCk)t.push('Cities & Knights switched off: you haven’t ticked its 5–6 box.');say(t.filter(Boolean).join(' '))};
 $('tb').onclick=e=>{const k=e.target.dataset.k;if(!k)return;let tb=st.tb;if(tb.includes(k))tb=tb.replace(k,'');else{const max=st.map==='base'&&st.players!=='5-6'?2:1;tb=(tb+k).slice(-max)}
   if(E.ruling({...st,tb:k}).status==='no'&&tb.includes(k)){say(E.ruling({...st,tb:k}).why);return}change({tb})};
-['ck','hm',...F].forEach(k=>$(k).onchange=e=>change({[k]:e.target.checked}));
+['ck','hm','ev','fr',...F].forEach(k=>$(k).onchange=e=>change({[k]:e.target.checked}));
 $('go').onclick=()=>{say(st.printed&&!$('printed').disabled?'“Use the printed board” is on, so only harbour types can change.':'');hist.push(code());st={...st,seed:newSeed()};render()};
 $('undo').onclick=()=>{const c=parse(hist.pop());if(c){st=c;say('');render()}};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href.split('#')[0]+'#'+code());say('Link copied. It opens this exact board.')}catch(e){$('code').value=code();$('code').select();say('Copying is blocked here, so the code is in the box below.')}};
@@ -254,7 +288,38 @@ $('load').onclick=()=>{const c=parse($('code').value);if(!c){say('That is not a 
 const reveal=e=>{const f=e.target.closest('.fog');if(!f||(e.type==='keydown'&&!'Enter '.includes(e.key)))return;e.preventDefault();shown.add(+f.dataset.i);draw()};
 $('board').addEventListener('click',reveal);$('board').addEventListener('keydown',reveal);
 addEventListener('hashchange',()=>{const c=parse(location.hash);if(c&&location.hash!=='#'+code()){st=c;render()}});
-const boot=()=>{let s=null;try{s=localStorage.getItem('hexisle-map')}catch(e){}
+/* Boxes you own */
+$('boxlist').innerHTML='<div class="box"><p>Base game</p>'+bigTick('base')+'</div>'+Object.entries(P.BOXES).map(([k,b])=>`<div class="box"><label class="ck"><input type="checkbox" data-box="${k}"><span>${b.name.replace('&','&amp;')}${b.note?`<small>${b.note.replace('&','&amp;')}</small>`:''}</span></label>${P.BIG[k]?bigTick(k):''}</div>`).join('')+'<p class="hint">Any 5–6 player board needs the base game’s 5–6 box, plus one for each box it uses.</p>';
+function bigTick(k){return`<label class="ck"><input type="checkbox" data-box="${P.BIG[k]}" aria-label="${P.boxName(P.BIG[k]).replace('&','&amp;')}"><span>5–6 players</span></label>`}
+const ticks=()=>$('boxlist').querySelectorAll('input').forEach(i=>{const k=i.dataset.box,of=Object.keys(P.BIG).find(q=>P.BIG[q]===k),off=!!of&&of!=='base'&&!P.has(boxes,of);i.checked=P.has(boxes,k);i.disabled=off;i.closest('label').classList.toggle('dis',off)});
+$('boxlist').onchange=e=>{const k=e.target.dataset.box;boxes[k]=e.target.checked;store('hexisle-boxes',boxes);ticks();wishes();say('');
+  if(boxes[k]||!P.missing(st,boxes).includes(k)){controls();panel();return}
+  const name=P.boxName(k),was=st.map==='base'?'5–6 players':mapName(st);
+  if(!P.mapNeeds(st).includes(k)){ // only an add-on is lost, so the map stays
+    const p={},off=[];if(st.tb&&P.tbNeeds(st).includes(k)){off.push(...[...st.tb].map(q=>E.TB[q]));p.tb=''}if(st.ck&&P.ckNeeds(st).includes(k)){off.push('Cities & Knights');p.ck=false}
+    if(k==='tb')for(const m in P.MODES)if(st[m]){off.push(P.MODES[m].name);p[m]=false}
+    change(p);say(join(off)+' switched off: you unticked '+name+'.');return}
+  const o={...st,map:'base',players:st.players==='5-6'&&P.has(boxes,P.BIG.base)?'5-6':'3-4'};seatNow();
+  if(!P.owns(P.ckNeeds(o),boxes))o.ck=false;if(!P.owns(P.tbNeeds(o),boxes))o.tb='';if(E.ruling(o).status==='no')o.tb='';if(!P.has(boxes,'tb'))o.hm=o.ev=o.fr=false;
+  const t=change(o);say(['Switched to the base island for '+o.players.replace('-','–')+' players: '+was+' needs '+name+', which you unticked.',t].filter(Boolean).join(' '))};
+
+/* Pick a scenario */
+const LEVEL={never:'Never',maybe:'Maybe',always:'Always'};
+function wishes(){const show=Object.keys(P.DEFAULTS).filter(k=>P.has(boxes,k==='ck'?'ck':'tb'));$('pickopt').hidden=!show.length;if(!show.length){$('pickset').hidden=true;$('pickopt').setAttribute('aria-expanded',false)}
+  $('pickset').innerHTML='<p>What may the pick add?</p>'+show.map(k=>`<div class="odd" role="radiogroup" aria-labelledby="w-${k}"><b id="w-${k}">${k==='ck'?'Cities &amp; Knights':k==='tb'?'T&amp;B scenario':P.MODES[k].name}</b><div class="tri">${Object.entries(LEVEL).map(([v,n])=>`<label><input type="radio" name="w-${k}" data-w="${k}" value="${v}"${wish[k]===v?' checked':''}><span>${n}</span></label>`).join('')}</div></div>`).join('')}
+$('pickset').onchange=e=>{wish[e.target.dataset.w]=e.target.value;store('hexisle-pick',wish)};
+$('pickopt').onclick=()=>{const open=$('pickset').hidden;$('pickset').hidden=!open;$('pickopt').setAttribute('aria-expanded',open)};
+const describe=o=>{const w=[...E.order(o.tb)].map(k=>E.TB[k]);if(o.ck)w.push('Cities & Knights');const m=Object.keys(P.MODES).filter(k=>o[k]).map(k=>k==='ev'?'event cards':P.MODES[k].name);
+  return mapName(o)+(w.length?' with '+join(w):'')+(m.length?', plus '+join(m):'')};
+$('pick').onclick=()=>{const p=st.players==='5-6'?'5-6':seatNow(),r=P.pick(p,wish,boxes,picked&&picked.code===code()?[picked.key]:P.keysOf(st));
+  if(!r){say(P.whyNot(p,wish,boxes));return}
+  const was=st,c=code();let still='';st={...st,...r.o,seed:newSeed()};
+  // on some boards moved harbours come out without a type and cannot be drawn, so the pick leaves them on the printed spots
+  if(st.freeHarbors&&E.generate(st).harbors.some(h=>!h.t)){st.freeHarbors=false;still=' “Move harbours too” is switched off: it doesn’t work on this board.'}
+  if(!render()){st=was;return}
+  hist.push(c);$('undo').disabled=false;picked={key:r.key,code:code()};say(describe(st)+'.'+still)};
+
+const boot=()=>{ticks();wishes();let s=null;try{s=localStorage.getItem('hexisle-map')}catch(e){}
   const c=parse(location.hash)||parse(s);if(c)st=c;render(true)};
 boot();
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});

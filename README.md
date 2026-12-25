@@ -23,9 +23,25 @@ Each board says whether it follows an official sheet, has no official rule, or i
 - Seafarers with Traders & Barbarians for 5–6 players (no official sheets found)
 - Volcano, jungle and iceberg hexes
 
+## Boxes you own
+
+Untick the boxes you don't have under "Boxes you own". Maps, player counts, scenarios and add-ons that need them are hidden, and the page says how many maps that is. Everything is ticked at first. The list stays on your device and is never part of a link. A link that needs a box you haven't ticked still opens, with a note naming the box.
+
+A 5–6 player board needs the base game's 5–6 box, plus one for each box it uses.
+
+## Pick a scenario for us
+
+This picks a random scenario for your player count and boxes, with even odds for each. "Pick settings" says what it may add: Never, Maybe or Always, for Cities & Knights, a Traders & Barbarians scenario, Harbormaster, Event cards and Friendly Robber. These settings replace the manual ticks, and "Previous" brings the old board and ticks back.
+
+- Maybe adds Cities & Knights 1 time in 3, and a Traders & Barbarians scenario to a Seafarers map 1 time in 3. If both come up and no official sheet combines them, one is dropped at random.
+- Only mixes with an official sheet are picked, plus the fan maps as published.
+- The odds are the `ODDS` constants at the top of `pick.js`.
+
+Event cards and Friendly Robber change neither the board nor the victory target.
+
 ## Sharing a board
 
-The address holds the whole setup, so a link always opens the same board. Changing how boards are dealt in `engine.js` changes what old links show.
+The address holds the whole setup, so a link always opens the same board. Harbormaster, Event cards and Friendly Robber are stored as `h`, `e` and `f`, and don't affect how the board is dealt. Changing how boards are dealt in `engine.js` changes what old links show.
 
 ## Files
 
@@ -33,12 +49,14 @@ The address holds the whole setup, so a link always opens the same board. Changi
 |---|---|
 | `maps.js` | Board data copied from the rulebooks |
 | `engine.js` | Seeded dealing, shuffling and rulings. No DOM, also runs in Node |
+| `pick.js` | Boxes, what each board needs, and the random pick with its odds. No DOM, also runs in Node |
 | `art.js` | Hex pictures as SVG |
 | `index.html` | Page, board drawing and controls |
 | `sw.js` | Keeps the page working offline |
 | `test.js` | Checks thousands of boards against the rulebook component tables |
+| `test-pick.js` | Checks every combination of boxes, player count and pick settings, and the odds |
 
-There is no build step. Serve the folder (`python -m http.server`) and open it. Run the checks with `node test.js 6`; `FAIL {}` means everything passed.
+There is no build step. Serve the folder (`python -m http.server`) and open it. Run the checks with `node test.js 6` and `node test-pick.js`; `FAIL {}` means everything passed. `test-pick.js` can run in parts, side by side: see the top of the file.
 
 ## Found a wrong hex?
 
