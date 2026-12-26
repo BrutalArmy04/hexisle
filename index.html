@@ -2,7 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hexisle – map generator for CATAN</title>
 <meta name="description" content="Unofficial board setup generator for CATAN: Seafarers, Traders &amp; Barbarians, Cities &amp; Knights, Explorers &amp; Pirates and more.">
-<meta name="theme-color" content="#0f6f94">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f6f94" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#082736" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
@@ -15,6 +17,17 @@ h2{font-size:25px;margin:0 0 10px}a{color:inherit;text-underline-offset:3px}
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #ffc83d;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-color-scheme:dark){
+:root{--sea:#082736;--sea2:#061c27;--bg:#101415;--ink:#d5dadc;--soft:#98a3a7;--line:#364044;--fill:#1f2423}
+.top,.key{color:#d5dadc!important}
+#board,#kit svg,#pkit svg{filter:brightness(.72) saturate(.9)}
+#board text[fill="#fff"]{stroke:#1b2326;stroke-width:2.4;paint-order:stroke}#board text[fill="#b3231b"]{fill:#a01c15}#board text[fill="#5d7078"],#kit text[fill="#5d7078"]{fill:#43545b}
+.act button{border-color:#8fa3ac!important;color:#d5dadc!important}.act #go{background:#b98a1f!important;border-color:#b98a1f!important;color:#14191b!important}
+.tri span{border-color:#8fa3ac!important}.tri input:checked+span{background:#a9bcc4!important;color:#082736!important}
+.seg button[aria-pressed=true]{background:#17607f!important;border-color:#17607f!important}label.ck input{accent-color:#2f8fb5!important}
+label.ck.dis{opacity:.75!important}
+#code::placeholder{color:#98a3a7}
+}
 </style></head><body>
 <style>
 .top{background:var(--sea);color:#fff}
