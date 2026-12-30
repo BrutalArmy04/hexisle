@@ -84,7 +84,7 @@ label.ck.dis{opacity:.5}
 @media(max-width:359px){.box{grid-template-columns:minmax(0,1fr)}.box label.ck+label.ck,.box p+label.ck{padding:0 0 8px 36px}}
 [hidden]{display:none!important}
 #status{padding:12px 14px;border-radius:8px;background:var(--fill);margin:0 0 18px}#status b{display:block}
-#rules{margin:0;padding-inline-start:20px}#rules li{margin-bottom:7px}
+#rules,#prep ul{margin:0;padding-inline-start:20px}#rules li{margin-bottom:7px}#prep h3{font-size:17px;margin:10px 0 3px}#prep li{margin-bottom:4px}
 .kit{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 8px;padding:0;list-style:none}.kit li{display:flex;gap:7px;align-items:center}
 .kit svg{width:26px;height:28px}.row{display:flex;gap:8px}.row button{min-height:48px;padding:0 16px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer}
 .block{margin-bottom:28px}
@@ -113,6 +113,7 @@ label.ck.dis{opacity:.5}
  </section>
  <section aria-label="How to play this setup">
   <div id="status"></div>
+  <div class="block"><h2>What to prepare</h2><p class="hint" id="prepn" style="margin:0 0 8px"></p><div id="prep"></div></div>
   <div class="block"><h2>Setup and rule changes</h2><ul id="rules"></ul></div>
   <div class="block"><h2>Number discs</h2><p id="discs" style="margin:0"></p></div>
   <div class="block"><h2>Sources</h2><p id="src"></p></div>
@@ -125,6 +126,7 @@ label.ck.dis{opacity:.5}
 <script src="maps.js"></script>
 <script src="engine.js"></script>
 <script src="pick.js"></script>
+<script src="prep.js"></script>
 <script src="art.js"></script>
 <script>
 {
@@ -258,6 +260,8 @@ function panel(){
   const pc=Object.keys(PIECE).map(k=>[k,B.marks.filter(m=>m.k===k)]).filter(q=>X&&q[1].length);$('pieces').hidden=!pc.length;
   $('pkit').innerHTML=pc.map(([k,a])=>{const w=k==='amber'||k==='wine',t=a.reduce((q,m)=>q+(w?m.v:1),0),[nm,d]=PIECE[k];return`<li><svg viewBox="${k==='stat'?'-17 -18 34 36':k==='flag'?'-14 -15 28 30':'-11 -12 22 24'}" aria-hidden="true" text-anchor="middle" dominant-baseline="central" font-weight="800">${TOK[k](k==='stat'?a[0].v:w?a[0].v:'')}</svg><span><b>${a.length} ${nm}</b><small>${w?t+' tokens: ':''}${d}</small></span></li>`}).join('');
   $('discs').textContent=Object.keys(inv.n).map(k=>inv.n[k]+'×'+k).join(', ')+(un?ep()?'. Discs for the unexplored areas are drawn as you discover them.':`. The ${un} face-down hexes have their own stack.`:'.');
+  const pr=Prep(o,B);$('prepn').textContent='Besides the hexes and number discs, which are counted on this page.';
+  $('prep').replaceChildren(...[['On the board',pr.board],['Beside the board',pr.beside],['Each player takes',pr.each],['Leave in the box',pr.out]].filter(q=>q[1].length).map(([t,a])=>{const d=document.createElement('div'),b=document.createElement('h3'),l=document.createElement('ul');b.textContent=t;l.append(...li(a));d.append(b,l);return d}));
   const u=[];if(sea)u.push('sea');if(sea&&big)u.push('sea56');if(X&&X.set!=='lost')u.push(X.set);if(X&&o.ck&&'sr ep'.includes(X.set))u.push(X.set+'ck');if(tb||o.ev||o.fr)u.push('tb');if(tb&&big)u.push('tb56');if(X&&X.set==='lost'){S.lost=[X.name+' on Catan Collector','https://www.catancollector.com/'+X.page];u.push('lost')}if(tb.length===2)u.push(tb);if(sea&&tb)u.push(tb+'s');if(o.ck&&tb&&!sea&&!X)[...tb].forEach(k=>u.push(k+'c'));if(o.ck&&sea)u.push('cs');
   $('src').replaceChildren();if(!u.length)$('src').textContent=o.ck?'Cities & Knights uses the standard island.':'None needed for the base game.';u.forEach((k,i)=>{const a=document.createElement('a');a.href=S[k][1].startsWith('http')?S[k][1]:D+S[k][1];a.textContent=S[k][0];a.target='_blank';a.rel='noopener';$('src').append(i?', ':'',a)});
 }

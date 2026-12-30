@@ -470,7 +470,7 @@ const least=(c,cost)=>{const w=c.map(cost),m=Math.min(...w);return c.filter((_,i
 function placeHarbors(g,B,spots,o,r,tb,L,printed){
   const five=o.players==='5-6',cnt=o.map==='world'?(five?11:9):spots.length;
   const main=new Set(islands(g)[0]);
-  const box=!!XM[o.map];const zoneOk=c=>box?(c.pin!=='!'&&(!L.harbZone||L.harbZone===c.zz)&&!'DYS'.includes(c.t)):o.map==='heading'?main.has(c):o.map==='desert'?!(L.foreign.map(q=>flatId(q)).some(q=>q[0]===c.r&&q[1]===c.c))&&main.has(c):o.map==='tribe'?true:o.map==='wonders'?main.has(c):!'DY'.includes(c.t);
+  const box=!!XM[o.map];const zoneOk=c=>box?(c.pin!=='!'&&(!L.harbZone||L.harbZone===c.zz)&&!'DYS'.includes(c.t)):o.map==='heading'?main.has(c)&&c.t!=='D':o.map==='desert'?!(L.foreign.map(q=>flatId(q)).some(q=>q[0]===c.r&&q[1]===c.c))&&main.has(c)&&c.t!=='D':o.map==='tribe'?true:o.map==='wonders'?main.has(c)&&c.t!=='D':!'DY'.includes(c.t);
   const xs=new Set(five?[]:B.x.map(e=>ends(e).sort().join('|'))),taken=new Set(),out=[];B.fish.forEach(f=>f.l.forEach(e=>xs.add(ends(e).sort().join('|'))));
   const free=e=>isLand(e.c)&&isSea(g.nb(e.c,e.d))&&!xs.has(ends(e).sort().join('|'))&&ends(e).every(v=>!taken.has(v));
   const put=(e,t)=>{ends(e).forEach(v=>taken.add(v));out.push({c:e.c,d:e.d,t:t||null})};

@@ -1,6 +1,6 @@
 // Network first, so a new deploy shows up on the next visit. The cache is only the offline fallback.
-const CACHE = 'hexisle-v2';
-const FILES = ['./', 'index.html', 'engine.js', 'maps.js', 'pick.js', 'art.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png',
+const CACHE = 'hexisle-v3';
+const FILES = ['./', 'index.html', 'engine.js', 'maps.js', 'pick.js', 'prep.js', 'art.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png',
   'fonts/fonts.css', 'fonts/alegreya-latin-700-normal.woff2', 'fonts/alegreya-latin-800-normal.woff2', 'fonts/alegreya-sans-latin-400-normal.woff2',
   'fonts/alegreya-sans-latin-500-normal.woff2', 'fonts/alegreya-sans-latin-700-normal.woff2', 'fonts/alegreya-sans-latin-800-normal.woff2'];
 

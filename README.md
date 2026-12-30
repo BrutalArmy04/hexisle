@@ -50,13 +50,15 @@ The address holds the whole setup, so a link always opens the same board. Harbor
 | `maps.js` | Board data copied from the rulebooks |
 | `engine.js` | Seeded dealing, shuffling and rulings. No DOM, also runs in Node |
 | `pick.js` | Boxes, what each board needs, and the random pick with its odds. No DOM, also runs in Node |
+| `prep.js` | What to take out of the boxes for each setup. No DOM, also runs in Node |
 | `art.js` | Hex pictures as SVG |
 | `index.html` | Page, board drawing and controls |
 | `sw.js` | Keeps the page working offline |
 | `test.js` | Checks thousands of boards against the rulebook component tables |
+| `test-prep.js` | Checks the preparation list on every setup |
 | `test-pick.js` | Checks every combination of boxes, player count and pick settings, and the odds |
 
-There is no build step. Serve the folder (`python -m http.server`) and open it. Run the checks with `node test.js 6` and `node test-pick.js`; `FAIL {}` means everything passed. `test-pick.js` can run in parts, side by side: see the top of the file.
+There is no build step. Serve the folder (`python -m http.server`) and open it. Run the checks with `node test.js 6`, `node test-pick.js` and `node test-prep.js`; `FAIL {}` means everything passed. `test-pick.js` can run in parts, side by side: see the top of the file.
 
 ## Found a wrong hex?
 
