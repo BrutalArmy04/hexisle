@@ -11,7 +11,7 @@ const S=s=>s.trim().split(/\s*\|\s*/);
 const SEA56={
  heading56:{cols:['Y5 ~ P P P ~ Y10','W2 ~ P P P P ~ ~','B4 ~ P P P P P ~ G3','~ P P P P P P ~','L8 ~ P P P P P ~ B12','O11 ~ P P P P ~ ~','Y9 ~ P P P ~ O6'],
   bag:'W6 L6 G6 B5 O5 D2',discs:[2,2,3,3,3,4,4,4,5,5,5,6,6,6,8,8,8,9,9,9,10,10,10,11,11,11,12,12],
-  harb:'41:NW 52:N 22:NW 62:NE 13:NW 73:SE 14:SW 65:SE 25:S 46:SW 56:S'},
+  harb:'41:NW 52:N 22:NW 62:NE 13:NW 73:SE 14:SW 65:SE 25:S 46:SW 56:S',pirate:[4,8]},
  four56:{cols:['L5 O6 ~ L2 ~ B5 G2','W9 G12 ~ G5 O3 ~ B8 L9','~ B4 ~ ~ L8 W10 ~ W5 G6','~ ~ ~ ~ ~ ~ ~ ~','B11 G9 ~ L3 W4 ~ ~ W4 ~','W8 O10 ~ O11 B10 ~ G3 B10','L12 O4 ~ W6 ~ O9 L6'],
   harb:'20:N 11:SE 23:NW 15:NW 27:S 51:NW 61:SW 71:NE 73:SE 66:NW 76:SE',pirate:[4,-1]},
  fog56:{cols:['Y4 ? ? ? ? ? ? Y10','? ? ? ? ? ? ? ? ?','? ? ? ~ ~ ~ ~ ? ? ?','? ~ ~ W5 G11 L8 ~ ~ ?','? ~ W8 G9 B3 O12 G10 W3 ~ ?','~ G2 L4 O6 O10 L9 B12 W4 ~','B5 L6 O3 D B11 B8 O11 G6'],
@@ -117,7 +117,7 @@ const X={
  wasteland:{set:'lost',name:'Across the Wasteland',page:'across-the-wasteland',by:'Preston of Catan Maps',players:['3-4'],vp:{'3-4':14},boards:{all:{rows:S('Y10 ~ ~ ~ B3 W8|~ ~ G9 !D ~ ~ ~|~ O4 W11 L10 !D G6 O5 ~|B2 L5 O6 !D W10 L12 W11|~ W8 B3 G4 !D L9 B8 ~|~ ~ ~ !D O3 ~ ~|G11 O6 ~ ~ ~ Y4'),
   harb:'00:NW:? 05:NW:? 22:NW:W 25:NW:? 21:W:? 26:E:G 41:W:L 46:E:? 43:SW:B 45:SE:O 61:SW:? 65:SE:L',pirate:[0,3],robber:'33'}},notes:['Start anywhere on the main island, on either side of the desert.','A first settlement on an island, or across the desert, is worth 2 extra points.']},
  andalusia:{set:'lost',name:'Andalusia',page:'andalusia',by:'Preston of Catan Maps',players:['3-4'],vp:{'3-4':13},boards:{all:{rows:S('O11 L6 W10 B11 L5 G2|~ ~ B2 G9 ~ G8 B5|W5 L3 ~ O5 ~ ~ L11 G9|Y12 ~ ~ W8 ~ W4 B6|G4 ~ B10 ~ ~ L10 O3 W10|~ O6 ~ O4 ~ ~ !D|W9 ~ G12 L8 B3 ~'),
-  harb:'01:NE:? 03:SE:G 21:NW:L 35:NW:? 27:SE:? 40:NW:? 33:SE:W 51:W:B 46:SW:? 63:NE:O'}},notes:['Meant to be played with Harbormaster, which its 13 points already allow for.','Start on any islands. Each foreign island you settle is worth 1 extra point.','The published map does not show where the pirate starts.'],hmIn:1},
+  harb:'01:NE:? 03:SE:G 21:NW:L 35:NW:? 27:SE:? 40:NW:? 33:SE:W 51:W:B 46:SW:? 63:NE:O'}},notes:['Meant to be played with Harbormaster, which its 13 points already allow for.','Start on any islands. Each foreign island you settle is worth 1 extra point.','The published picture leaves out the pirate. By the general Seafarers rule it then waits beside the board.'],hmIn:1},
  castaways:{set:'lost',name:'Castaways',page:'castaways',by:'Joe H',players:['3-4'],vp:{'3-4':12},boards:{all:{rows:S('!D ~ L9 O11 ~ ~ !D|~ ~ ~ G4 W6 ~ ~ ~|~ ~ W8 B9 L10 W4 ~ ~ !D|~ ~ G2 O8 L3 ~ ~ ~|!D ~ O3 L5 G10 ~ W11 B3 L6|~ ~ ~ B6 ~ G8 O9 W5|!D ~ ~ ~ ~ B12 G4'),
   harb:'14:NE:? 13:W:W 32:W:? 34:SE:L 47:NW:? 42:SW:B 53:SW:O 55:SW:? 48:SE:G 66:E:?',pirate:[2,0],robber:'28',cast:'00:5 06:0 28:1 40:5 60:3'}},notes:['Start on the two main islands. Orange figures are castaways; bringing one home is worth 2 points.','Once moved, the robber may not return to a desert.']},
  drought:{set:'lost',name:'Drought',page:'drought',by:'the Catan game for Mac',players:['3-4'],vp:{'3-4':13},boards:{all:{rows:S('G6 ~ W9 L5 B9 ~|O4 ~ O8 !D G12 W8 ~|~ ~ L4 O3 !D L3 O10 ~|O11 ~ B11 G2 !D B6 ~|~ G5 ~ L6 W10 W4 ~ ~|~ ~ ~ ~ ~ ~ ~|Y9 B5 W11 ~ G8 Y10'),

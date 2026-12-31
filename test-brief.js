@@ -10,6 +10,15 @@ for(const map in E.MAPS)for(const players of E.MAPS[map].players)for(const ck of
   if(new Set(t).size!==t.length)fail(k,'part listed twice');
   for(const c of tb)if(!t.includes(E.TB[c]))fail(k,'missing '+c);
   if(B.ruling.vp!=null&&!text.includes('reach '+B.ruling.vp+' ')&&!text.includes('Reach '+B.ruling.vp+' '))fail(k,'points target');
+  const w=brief.start(o,B),R=B.robber,X=E.XM[map],set=E.MAPS[map].set;
+  if(!w.length||w.some(q=>!/^[A-Z][a-z ]+: .+\.$/.test(q))||!w.every(q=>b[0].parts[1][1].includes(q)))fail(k,'robber and pirate start');
+  if(set!=='base'&&set!=='lc'&&set!=='lost'&&w.length!==2)fail(k,'pirate start missing');
+  if(R&&R!=='beside'&&R.n.length&&!w[0].includes('with the '+R.n.join('/')))fail(k,'robber hex');
+  if(map==='heading'&&!/[BT]/.test(tb)&&!B.pirate)fail(k,'pirate missing');
+  if(map==='four'&&tb==='M'&&(B.pirate||!w[1].includes('beside the board')))fail(k,'pirate should wait beside the board');
+  if(B.pirate){const c=B.g.at.get(B.pirate.x+','+B.pirate.y);if(c&&c.t!=='~'&&!c.fog&&c.t!=='?')fail(k,'pirate on land '+c.t)}
+  if(map==='cloth'&&(R.t==='D'||!R.n.length))fail(k,'robber on a village island');
+  if(map==='greater'&&players==='4'&&R.zz!=='m')fail(k,'robber off the home desert');
   if(!t.includes('Catan base rules'))fail(k,'missing the base rules');
   const h=b.flatMap(q=>q.parts.map(p=>q.title+'/'+p[0]));if(new Set(h).size!==h.length)fail(k,'heading listed twice');
   if(ck&&!t.includes('Cities & Knights rules'))fail(k,'missing Cities & Knights');

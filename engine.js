@@ -314,7 +314,6 @@ function generate(o){
     const id_=seaId(o.map,o.players);L=SEA[id_];let rows=L.rows,sh=null;
     harb=L.harb;if(L.spare){const k=Math.floor(r()*harb.length);harb=harb.filter((_,i)=>i!==k);B.notes.push('The book draws 12 harbour spots but supplies 11 tokens, so one spot is left out at random.')}
     if(id_==='desert56')B.notes.push('The book lists 11 harbour tokens but draws 10 spots, so one token stays in the box.');
-    if(id_==='heading56')B.notes.push('The book does not show where the pirate starts for 5–6 players.');
     if(tb&&SHEET[id_]&&SHEET[id_][tb]){sh=pick(SHEET[id_][tb],r);rows=sh.rows;B.rivers=sh.rivers||[];weak2=!!sh.weak2}
     else if(tb&&id_==='heading4'){ // main island is the plain scenario board, dropped into the Seafarers frame
       stamp=baseIsland(tb,o.ck,r);
@@ -341,7 +340,7 @@ function generate(o){
     if(sh&&sh.inner){const s=new Set(sh.inner);g.cells.forEach(c=>{if(zone.get(c)==='m'&&s.has(id(c.r,c.c)))zone.set(c,'i')})}
     mild=(L.mild||[]).map(f=>g.rc(...flatId(f)));if(tb==='B')mild=[];
     mild68=(L.mild68||[]).map(f=>g.rc(...flatId(f)));if(tb==='B')mild68=[];
-    if(L.pirate&&!(tb==='T'||(tb==='B'&&o.map!=='pirates'))){const[c,i]=L.pirate,w=SEA[id_].rows[7-c].split(' ').length;B.pirate={x:2*i-(w-1),y:7-c}}
+    if(L.pirate&&!(o.map==='four'&&tb==='M')&&!(tb==='T'||(tb==='B'&&o.map!=='pirates'))){const[c,i]=L.pirate,w=SEA[id_].rows[7-c].split(' ').length;B.pirate={x:2*i-(w-1),y:7-c}}
     if(sh&&sh.stampHarb)harb=HARB.map(i=>{const[a,c,d]=RING[i];return{r:a+2,c:c+(a===0?1:0),d}});
     if(L.stack){const p=shuffle(bag(L.stack[0]),r),t=shuffle(L.stack[1],r);g.cells.filter(c=>c.t==='?').forEach(c=>{const x=p.pop();c.fog={t:x,n:x==='~'?[]:[t.pop()]}})}
     if(L.villages)L.villages.forEach(([f,a,b])=>{const c=g.rc(...flatId(f));B.villages.push({c,i:3,n:a},{c,i:0,n:b})});
@@ -384,15 +383,16 @@ function generate(o){
   // starting pieces
   const find=f=>g.cells.find(f);
   if(!(tb.includes('T')||tb.includes('B')||o.map==='pirates')){
-    if(tb.includes('F')&&o.map==='base'||tb==='M'&&o.map==='base'||o.map==='world')B.robber='beside';
+    if(tb.includes('F')&&o.map==='base'||tb==='M'&&o.map==='base'||o.map==='world'||o.map==='heading'&&o.players==='4'&&(tb==='F'||tb==='M'))B.robber='beside'; // there the scenario takes the only desert
     else if(tb.includes('R')&&o.map!=='desert')B.robber=find(c=>c.t==='S');
     else if(tb==='M'&&(o.map==='tribe'))B.robber=find(c=>c.t==='H');
     else if(o.map==='tribe')B.robber=find(c=>c.t==='D'&&c.r===6&&c.c>0);
     else B.robber=find(c=>c.t==='D')||find(c=>isLand(c)&&c.n.includes(12))||'beside';
   }else if(o.map==='wonders'&&tb==='B')B.robber=null;
   if(o.map==='base'&&tb.includes('R')&&!tb.includes('T')&&!tb.includes('B')&&!tb.includes('F'))B.robber=find(c=>c.t==='S');
+  if(o.map==='cloth'&&!(L&&L.robber))B.robber=find(c=>c.t==='G'&&c.n.includes(12))||find(c=>isLand(c)&&c.n.includes(12)); // the book: on the 12, never on the villages' islands
   if(L&&L.robber&&!XM[o.map])B.robber=g.rc(...flatId(L.robber));
-  if(XM[o.map]&&boxRob===undefined)B.robber='sr lc ep'.includes(XM[o.map].set)?(XM[o.map].set==='sr'?'beside':null):find(c=>c.t==='D')||'beside';
+  if(XM[o.map]&&boxRob===undefined)B.robber='sr lc ep'.includes(XM[o.map].set)?(XM[o.map].set==='sr'?'beside':null):find(c=>c.t==='D'&&c.zz==='m')||find(c=>c.t==='D')||'beside'; // the home desert first
   if(boxRob!==undefined)B.robber=boxRob;
   if(XM[o.map])boxTokens(g,B,L,r,printed);
   B.flat=!!(L&&(L.flat||!XM[o.map]&&!tb&&SEA[seaId(o.map,o.players)]));B.g=g;B.printed=printed;B.issues=issues(g);B.fixed=fixedCase(g,o,printed);return B}

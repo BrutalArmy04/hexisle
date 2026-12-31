@@ -43,7 +43,7 @@ Event cards and Friendly Robber change neither the board nor the victory target.
 
 ## How to play
 
-"How to play" under the board opens the rules for exactly what is on it, one section per box or scenario, down to the base game: setup, costs, special rules and cards. They are written in our own words and are detailed enough to play from. Each section links to the official rulebook PDF, which has the last word.
+"How to play" under the board opens the rules for exactly what is on it, one section per box or scenario, down to the base game: setup, costs, special rules and cards. They are written in our own words and are detailed enough to play from. Each section links to the official rulebook PDF, which has the last word. The first section and a line under the board say where the robber and the pirate start.
 
 ## Sharing a board
 
