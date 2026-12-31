@@ -43,6 +43,9 @@ h1{font-size:clamp(28px,6vw,40px)}
 #msg,#fixed,#need{flex-basis:100%;margin:0;font-size:16px}#msg{min-height:1.5em}
 #toboxes{display:inline-flex;align-items:center;min-height:44px;font-size:16px}
 .act hr{flex-basis:100%;height:0;margin:0;border:0}
+#brief{margin:14px 0 4px;border:1.5px solid #ffffff59;border-radius:8px}#brief summary{min-height:48px;padding:11px 14px;cursor:pointer;font-weight:700}#brieftext{padding:0 14px 14px;max-width:760px}
+#brieftext details{border-top:1px solid #ffffff59}#brieftext h3{font-size:16px;margin:10px 0 2px}#brieftext a{color:inherit}#brieftext ul{margin:0;padding-inline-start:20px}#brieftext li{margin-bottom:4px}#brieftext p{margin:14px 0 0;font-size:16px}
+.odd select{min-height:44px;width:100%;max-width:340px;color:#14191b;background:#fff}@media(prefers-color-scheme:dark){.odd select{color:#d5dadc;background:#1f2423}}
 #pickset{flex-basis:100%;border:1.5px solid #ffffff59;border-radius:8px;padding:6px 14px 12px}#pickset p{margin:4px 0 2px;font-size:16px}
 .odd{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 16px;align-items:center;padding:7px 0}.odd>b{font-weight:700}
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:340px}
@@ -59,6 +62,7 @@ h1{font-size:clamp(28px,6vw,40px)}
   <hr aria-hidden="true"><button id="pick" type="button">Pick a scenario for us</button><button id="pickopt" type="button" aria-expanded="false" aria-controls="pickset">Pick settings</button><a id="toboxes" href="#boxes">Only from boxes you own</a>
   <p id="msg" role="status"></p><div id="pickset" hidden></div>
   <p id="fixed" hidden></p><p id="need" hidden></p></div>
+  <details id="brief"><summary>How to play: <span id="briefname"></span></summary><div id="brieftext"></div></details>
 </div></header>
 <style>
 .key{background:var(--sea2);color:#fff}.key h2{font-size:20px;margin:0}.key .in{padding-block:14px 18px}
@@ -127,6 +131,7 @@ label.ck.dis{opacity:.5}
 <script src="engine.js"></script>
 <script src="pick.js"></script>
 <script src="prep.js"></script>
+<script src="brief.js"></script>
 <script src="art.js"></script>
 <script>
 {
@@ -218,7 +223,9 @@ const D='https://www.catan.com/sites/default/files/',S={
  sea:['Seafarers rulebook','2021-06/catan-seafarers_2021_rule_book_201201.pdf'],tb:['Traders & Barbarians rulebook','2025-04/CN3089%20CATAN%20%E2%80%93%20T%26B%20Rulebook.pdf'],
  FR:['Fishing + Rivers','2025-07/Fishing%20on%20Catan%20w%20Rivers%20of%20Catan.pdf'],FM:['Fishing + Merchant Trains','2025-07/Fishing%20on%20Catan%20w%20Merchant%20Trains.pdf'],FB:['Fishing + Barbarian Attack','2025-07/Fishing%20on%20Catan%20w%20Barbarian%20Attack.pdf'],FT:['Fishing + Traders & Barbarians','2025-09/Fishing%20on%20Catan%20wTradersnBarbarians.pdf'],RB:['Rivers + Barbarian Attack','2025-07/RiversOfCatan%20w%20BarbarianAttack.pdf'],RM:['Rivers + Merchant Trains','2025-07/Rivers%20of%20Catan%20w%20Merchant%20Trains.pdf'],RT:['Rivers + Traders & Barbarians','2025-07/Rivers%20of%20Catan%20w%20TradersnBarbarians.pdf'],MB:['Merchant Trains + Barbarian Attack','2025-07/Merchant%20Trains%20w%20Barbarian%20Attack.pdf'],MT:['Merchant Trains + Traders & Barbarians','2025-07/Merchant%20Trains%20w%20Traders%26Barbarians.pdf'],BT:['Barbarian Attack + Traders & Barbarians','2025-07/Barbarian%20Attack%20w%20TradersnBarbarians.pdf'],
  Fs:['Fishing with Seafarers','2025-07/Fishing%20on%20Catan%20w%20SEA.pdf'],Rs:['Rivers with Seafarers','2025-07/Rivers%20of%20Catan%20w%20SEA.pdf'],Ms:['Merchant Trains with Seafarers','2025-08/Merchant%20Trains%20w%20SEA_21.07.25.pdf'],Bs:['Barbarian Attack with Seafarers','2025-07/Barbarian%20Attack%20w%20SEA.pdf'],Ts:['Traders & Barbarians with Seafarers','2025-07/TradersBarbarians%20w%20SEA.pdf'],
- Fc:['Fishing with Cities & Knights','2025-08/Fishing%20on%20Catan%20w%20CnK.pdf'],Rc:['Rivers with Cities & Knights','2025-07/Rivers%20of%20Catan%20w%20CnK.pdf'],Mc:['Merchant Trains with Cities & Knights','2025-07/Merchant%20Trains%20w%20C%26K.pdf'],Bc:['Barbarian Attack with Cities & Knights','2025-07/Barbarian%20Attack%20w%20CnK.pdf'],Tc:['Traders & Barbarians with Cities & Knights','2025-07/TradersnBarbarians%20w%20CnK.pdf'],cs:['Cities & Knights with Seafarers','https://catan.com/seafarers']};
+ Fc:['Fishing with Cities & Knights','2025-08/Fishing%20on%20Catan%20w%20CnK.pdf'],Rc:['Rivers with Cities & Knights','2025-07/Rivers%20of%20Catan%20w%20CnK.pdf'],Mc:['Merchant Trains with Cities & Knights','2025-07/Merchant%20Trains%20w%20C%26K.pdf'],Bc:['Barbarian Attack with Cities & Knights','2025-07/Barbarian%20Attack%20w%20CnK.pdf'],Tc:['Traders & Barbarians with Cities & Knights','2025-07/TradersnBarbarians%20w%20CnK.pdf'],cs:['Cities & Knights with Seafarers','https://catan.com/seafarers'],
+ base:['Catan rulebook','2021-06/catan_base_rules_2020_200707.pdf'],ck:['Cities & Knights rulebook','https://cdn.shopify.com/s/files/1/0024/8617/3749/files/catan_c_k_2020_rule_book_200708.pdf']};
+const srcUrl=k=>S[k][1].startsWith('http')?S[k][1]:D+S[k][1];
 const TBN={F:['Give a player whose second settlement touches a fishing ground or the lake one random fish token.','Whoever holds the old boot needs 1 extra point.'],
  R:['Hexes with two discs produce on either number.','Take 1 gold for each starting settlement on a river corner and each road on a river side. Bridges go on the river crossings.'],
  M:['The robber waits beside the board until the first 7 or Knight.','Building in your turn earns one wagon, placed by vote from the watering hole outwards.'],
@@ -233,6 +240,7 @@ const FIXED={all:'The terrain and numbers can’t be changed here: the rulebook 
  mainSheet:'The main island’s numbers stay as drawn on the official sheet, because coastal numbers matter in Barbarian Attack.',mainBook:'The main island’s numbers can’t be changed here: the rulebook fixes them.',
  numbers:'The numbers can’t be changed here: the rulebook fixes them. The terrain is still shuffled.'};
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){}return null};
+const want={map:'',scenario:''};{const w=store('hexisle-want')||{};if(/^(set|map):\w+$/.test(w.map)&&(E.SETS[w.map.slice(4)]&&w.map[0]==='s'||E.MAPS[w.map.slice(4)]&&w.map[0]==='m'))want.map=w.map;if(E.TB[w.scenario])want.scenario=w.scenario}
 const boxes=Object.assign({},store('hexisle-boxes')),wish={...P.DEFAULTS};{const w=store('hexisle-pick')||{};for(const k in wish)if(['never','maybe','always'].includes(w[k]))wish[k]=w[k]}
 let seat=store('hexisle-seat')==='3'?'3':'4',picked=null; // the last 3 or 4 chosen, for maps that tell them apart
 const mapName=o=>{const X=E.XM[o.map];return(X?E.SETS[X.set].replace(' (fan-made)','')+' – ':'')+(o.players==='5-6'&&E.MAPS[o.map].name56||E.MAPS[o.map].name)};
@@ -260,10 +268,15 @@ function panel(){
   const pc=Object.keys(PIECE).map(k=>[k,B.marks.filter(m=>m.k===k)]).filter(q=>X&&q[1].length);$('pieces').hidden=!pc.length;
   $('pkit').innerHTML=pc.map(([k,a])=>{const w=k==='amber'||k==='wine',t=a.reduce((q,m)=>q+(w?m.v:1),0),[nm,d]=PIECE[k];return`<li><svg viewBox="${k==='stat'?'-17 -18 34 36':k==='flag'?'-14 -15 28 30':'-11 -12 22 24'}" aria-hidden="true" text-anchor="middle" dominant-baseline="central" font-weight="800">${TOK[k](k==='stat'?a[0].v:w?a[0].v:'')}</svg><span><b>${a.length} ${nm}</b><small>${w?t+' tokens: ':''}${d}</small></span></li>`}).join('');
   $('discs').textContent=Object.keys(inv.n).map(k=>inv.n[k]+'×'+k).join(', ')+(un?ep()?'. Discs for the unexplored areas are drawn as you discover them.':`. The ${un} face-down hexes have their own stack.`:'.');
+  $('briefname').textContent=mapName(o)+(tb?' with '+join([...tb].map(k=>E.TB[k])):'');
+  const wasOpen=new Set([...$('brieftext').querySelectorAll('details[open]')].map(d=>d.dataset.t)),sameMap=$('brieftext').dataset.m===o.map;$('brieftext').dataset.m=o.map;
+  $('brieftext').replaceChildren(...Brief(o,B).map((q,i)=>{const d=document.createElement('details'),s=document.createElement('summary');d.dataset.t=q.title;d.open=sameMap?wasOpen.has(q.title):!i;s.textContent=q.title;d.append(s,...q.parts.flatMap(([t,a])=>{const c=document.createElement('h3'),l=document.createElement('ul');c.textContent=t;l.append(...li(a));return[c,l]}));
+    if(q.src){const[k,n]=q.src,p=document.createElement('p'),a=document.createElement('a');a.href=srcUrl(k)+(n>1?'#page='+n:'');a.target='_blank';a.rel='noopener';a.textContent='Open the '+S[k][0]+' (PDF'+(n>1?', page '+n:'')+')';p.append(a);d.append(p)}return d}),
+    Object.assign(document.createElement('p'),{textContent:'Written in our own words from the official rulebooks. Where two parts disagree, the one higher up counts, and “Setup and rule changes” below comes before both. The rulebooks have the last word.'}));
   const pr=Prep(o,B);$('prepn').textContent='Besides the hexes and number discs, which are counted on this page.';
   $('prep').replaceChildren(...[['On the board',pr.board],['Beside the board',pr.beside],['Each player takes',pr.each],['Leave in the box',pr.out]].filter(q=>q[1].length).map(([t,a])=>{const d=document.createElement('div'),b=document.createElement('h3'),l=document.createElement('ul');b.textContent=t;l.append(...li(a));d.append(b,l);return d}));
   const u=[];if(sea)u.push('sea');if(sea&&big)u.push('sea56');if(X&&X.set!=='lost')u.push(X.set);if(X&&o.ck&&'sr ep'.includes(X.set))u.push(X.set+'ck');if(tb||o.ev||o.fr)u.push('tb');if(tb&&big)u.push('tb56');if(X&&X.set==='lost'){S.lost=[X.name+' on Catan Collector','https://www.catancollector.com/'+X.page];u.push('lost')}if(tb.length===2)u.push(tb);if(sea&&tb)u.push(tb+'s');if(o.ck&&tb&&!sea&&!X)[...tb].forEach(k=>u.push(k+'c'));if(o.ck&&sea)u.push('cs');
-  $('src').replaceChildren();if(!u.length)$('src').textContent=o.ck?'Cities & Knights uses the standard island.':'None needed for the base game.';u.forEach((k,i)=>{const a=document.createElement('a');a.href=S[k][1].startsWith('http')?S[k][1]:D+S[k][1];a.textContent=S[k][0];a.target='_blank';a.rel='noopener';$('src').append(i?', ':'',a)});
+  if(o.ck||X&&X.ckOnly)u.push('ck');u.push('base');$('src').replaceChildren();u.forEach((k,i)=>{const a=document.createElement('a');a.href=srcUrl(k);a.textContent=S[k][0];a.target='_blank';a.rel='noopener';$('src').append(i?', ':'',a)});
 }
 function controls(){
   const o=st,X=E.XM[o.map],bd=X&&(X.boards[o.players]||X.boards.all),big=o.players==='5-6',had=document.activeElement&&document.activeElement.dataset;
@@ -324,15 +337,21 @@ $('boxlist').onchange=e=>{const k=e.target.dataset.box;boxes[k]=e.target.checked
 
 /* Pick a scenario */
 const LEVEL={never:'Never',maybe:'Maybe',always:'Always'};
-function wishes(){const show=Object.keys(P.DEFAULTS).filter(k=>P.has(boxes,k==='ck'?'ck':'tb'));$('pickopt').hidden=!show.length;if(!show.length){$('pickset').hidden=true;$('pickopt').setAttribute('aria-expanded',false)}
-  $('pickset').innerHTML='<p>What may the pick add?</p>'+show.map(k=>`<div class="odd" role="radiogroup" aria-labelledby="w-${k}"><b id="w-${k}">${k==='ck'?'Cities &amp; Knights':k==='tb'?'T&amp;B scenario':P.MODES[k].name}</b><div class="tri">${Object.entries(LEVEL).map(([v,n])=>`<label><input type="radio" name="w-${k}" data-w="${k}" value="${v}"${wish[k]===v?' checked':''}><span>${n}</span></label>`).join('')}</div></div>`).join('')}
-$('pickset').onchange=e=>{wish[e.target.dataset.w]=e.target.value;store('hexisle-pick',wish)};
+const esc=t=>t.replace(/&/g,'&amp;');
+function wishes(){const show=Object.keys(P.DEFAULTS).filter(k=>P.has(boxes,k==='ck'?'ck':'tb')&&!(k==='tb'&&want.scenario)),mine=Object.keys(E.MAPS).filter(m=>P.ownedPlayers(m,boxes).length);
+  const had=want.map+want.scenario;if(want.map&&!mine.some(m=>want.map==='map:'+m||want.map==='set:'+E.MAPS[m].set))want.map='';if(!P.has(boxes,'tb'))want.scenario='';if(want.map+want.scenario!==had)store('hexisle-want',want);
+  const opt=(v,t,cur)=>`<option value="${v}"${v===cur?' selected':''}>${esc(t)}</option>`,sets=Object.keys(E.SETS).filter(k=>mine.some(m=>E.MAPS[m].set===k));
+  $('pickopt').textContent='Pick settings'+(want.map||want.scenario?': '+[want.scenario?E.TB[want.scenario]:'',want.map?want.map.startsWith('set:')?E.SETS[want.map.slice(4)]:E.MAPS[want.map.slice(4)].name:''].filter(Boolean).join(', '):'');
+  $('pickset').innerHTML='<p>What do you want to play?</p>'+`<div class="odd"><label for="wantmap"><b>Map</b></label><select id="wantmap" data-want="map">${opt('','Any map',want.map)}${sets.map(k=>`<optgroup label="${esc(E.SETS[k])}">${k==='base'?'':opt('set:'+k,'Any of these',want.map)}${mine.filter(m=>E.MAPS[m].set===k).map(m=>opt('map:'+m,E.MAPS[m].name,want.map)).join('')}</optgroup>`).join('')}</select></div>`
+   +(P.has(boxes,'tb')?`<div class="odd"><label for="wanttb"><b>Which T&amp;B scenario</b></label><select id="wanttb" data-want="scenario">${opt('','Any, by the setting below',want.scenario)}${Object.keys(E.TB).map(k=>opt(k,E.TB[k],want.scenario)).join('')}</select></div>`:'')
+   +(show.length?'<p style="margin-top:12px">What may the pick add?</p>':'')+show.map(k=>`<div class="odd" role="radiogroup" aria-labelledby="w-${k}"><b id="w-${k}">${k==='ck'?'Cities &amp; Knights':k==='tb'?'T&amp;B scenario':P.MODES[k].name}</b><div class="tri">${Object.entries(LEVEL).map(([v,n])=>`<label><input type="radio" name="w-${k}" data-w="${k}" value="${v}"${wish[k]===v?' checked':''}><span>${n}</span></label>`).join('')}</div></div>`).join('')}
+$('pickset').onchange=e=>{const w=e.target.dataset.want;if(w){want[w]=e.target.value;store('hexisle-want',want);wishes();$(w==='map'?'wantmap':'wanttb').focus();return}wish[e.target.dataset.w]=e.target.value;store('hexisle-pick',wish)};
 $('pickopt').onclick=()=>{const open=$('pickset').hidden;$('pickset').hidden=!open;$('pickopt').setAttribute('aria-expanded',open)};
 $('toboxes').onclick=e=>{e.preventDefault();const b=$('boxes');b.open=true;b.querySelector('summary').focus({preventScroll:true});b.scrollIntoView()};
 const describe=o=>{const w=[...E.order(o.tb)].map(k=>E.TB[k]);if(o.ck)w.push('Cities & Knights');const m=Object.keys(P.MODES).filter(k=>o[k]).map(k=>k==='ev'?'event cards':P.MODES[k].name);
   return mapName(o)+(w.length?' with '+join(w):'')+(m.length?', plus '+join(m):'')};
-$('pick').onclick=()=>{const p=st.players==='5-6'?'5-6':seatNow(),r=P.pick(p,wish,boxes,picked&&picked.code===code()?[picked.key]:P.keysOf(st));
-  if(!r){say(P.whyNot(p,wish,boxes));return}
+$('pick').onclick=()=>{const p=st.players==='5-6'?'5-6':seatNow(),r=P.pick(p,{...wish,...want},boxes,picked&&picked.code===code()?[picked.key]:P.keysOf(st));
+  if(!r){say(P.whyNot(p,{...wish,...want},boxes));return}
   const was=st,c=code();st={...st,...r.o,seed:newSeed()};
   if(!render()){st=was;return}
   hist.push(c);$('undo').disabled=false;picked={key:r.key,code:code()};say(describe(st)+'.')};

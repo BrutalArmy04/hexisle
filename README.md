@@ -33,11 +33,17 @@ A 5–6 player board needs the base game's 5–6 box, plus one for each box it u
 
 This picks a random scenario for your player count and boxes, with even odds for each. "Pick settings" says what it may add: Never, Maybe or Always, for Cities & Knights, a Traders & Barbarians scenario, Harbormaster, Event cards and Friendly Robber. These settings replace the manual ticks, and "Previous" brings the old board and ticks back.
 
+"Pick settings" can also name what to play: one map, any map from one box, a Traders & Barbarians scenario, or a map and a scenario together.
+
 - Maybe adds Cities & Knights 1 time in 3, and a Traders & Barbarians scenario to a Seafarers map 1 time in 3. If both come up and no official sheet combines them, one is dropped at random.
 - Only mixes with an official sheet are picked, plus the fan maps as published.
 - The odds are the `ODDS` constants at the top of `pick.js`.
 
 Event cards and Friendly Robber change neither the board nor the victory target.
+
+## How to play
+
+"How to play" under the board opens the rules for exactly what is on it, one section per box or scenario, down to the base game: setup, costs, special rules and cards. They are written in our own words and are detailed enough to play from. Each section links to the official rulebook PDF, which has the last word.
 
 ## Sharing a board
 
@@ -51,14 +57,16 @@ The address holds the whole setup, so a link always opens the same board. Harbor
 | `engine.js` | Seeded dealing, shuffling and rulings. No DOM, also runs in Node |
 | `pick.js` | Boxes, what each board needs, and the random pick with its odds. No DOM, also runs in Node |
 | `prep.js` | What to take out of the boxes for each setup. No DOM, also runs in Node |
+| `brief.js` | The rules for every scenario, in our own words. No DOM, also runs in Node |
 | `art.js` | Hex pictures as SVG |
 | `index.html` | Page, board drawing and controls |
 | `sw.js` | Keeps the page working offline |
 | `test.js` | Checks thousands of boards against the rulebook component tables |
 | `test-prep.js` | Checks the preparation list on every setup |
+| `test-brief.js` | Checks the briefs on every setup, and picks where a map or scenario is named |
 | `test-pick.js` | Checks every combination of boxes, player count and pick settings, and the odds |
 
-There is no build step. Serve the folder (`python -m http.server`) and open it. Run the checks with `node test.js 6`, `node test-pick.js` and `node test-prep.js`; `FAIL {}` means everything passed. `test-pick.js` can run in parts, side by side: see the top of the file.
+There is no build step. Serve the folder (`python -m http.server`) and open it. Run the checks with `node test.js 6`, `node test-pick.js`, `node test-prep.js` and `node test-brief.js`; `FAIL {}` means everything passed. `test-pick.js` can run in parts, side by side: see the top of the file.
 
 ## Found a wrong hex?
 
